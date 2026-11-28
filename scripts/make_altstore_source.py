@@ -6,10 +6,13 @@ ap.add_argument("--repo", required=True)
 ap.add_argument("--tag", required=True)
 ap.add_argument("--ipa-name", required=True)
 ap.add_argument("--size", required=True, type=int)
+ap.add_argument("--app-version", default="")
 ap.add_argument("--output", required=True)
 a = ap.parse_args()
 url = f"https://github.com/{a.repo}/releases/download/{a.tag}/{a.ipa_name}"
 icon = f"https://raw.githubusercontent.com/{a.repo}/main/assets/images/logo/logo.png"
+ver = (a.app_version or a.tag.replace("ios-v", "")).split("+")[0]
+build = a.app_version.split("+")[1] if "+" in (a.app_version or "") else a.tag
 src = {
     "name": "SmoothBili · 哔哩滑滑",
     "identifier": "com.smoothbili.flutter.source",
@@ -32,8 +35,8 @@ src = {
         "tintColor": "#FB7299",
         "category": "entertainment",
         "versions": [{
-            "version": a.tag.replace("ios-v", ""),
-            "buildVersion": a.tag,
+            "version": ver,
+            "buildVersion": build,
             "date": "",
             "localizedDescription": "未签名构建，需由 AltStore / SideStore 签名后安装。",
             "downloadURL": url,
