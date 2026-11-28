@@ -24,6 +24,7 @@ import 'package:PiliPlus/models_new/video/video_tag/data.dart';
 import 'package:PiliPlus/pages/mine/controller.dart';
 import 'package:PiliPlus/pages/search/widgets/search_text.dart';
 import 'package:PiliPlus/pages/video/controller.dart';
+import 'package:PiliPlus/pages/video/device_download_sheet.dart';
 import 'package:PiliPlus/pages/video/introduction/ugc/controller.dart';
 import 'package:PiliPlus/pages/video/introduction/ugc/widgets/action_item.dart';
 import 'package:PiliPlus/pages/video/introduction/ugc/widgets/page.dart';
@@ -190,9 +191,9 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
                       SizedBox(
                         width: double.infinity,
                         child: OutlinedButton.icon(
-                          onPressed: () => videoDetailCtr.onDownload(context),
+                          onPressed: () => showDeviceDownloadSheet(context, videoDetailCtr.bvid),
                           icon: const Icon(Icons.download, size: 18),
-                          label: const Text('下载视频 · 可选分P与清晰度'),
+                          label: const Text('下载到本机 · 通过 SnapAny'),
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size.fromHeight(40),
                             shape: const StadiumBorder(),
@@ -549,8 +550,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           ActionItem(
             icon: const Icon(CustomIcons.download),
             onTap: () => videoDetailCtr.onDownload(context),
-            text: '下载',
-            semanticsLabel: '下载',
+            text: '缓存',
+            semanticsLabel: '缓存',
           ),
           Obx(
             () => ActionItem(

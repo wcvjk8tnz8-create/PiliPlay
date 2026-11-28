@@ -32,6 +32,7 @@ import 'package:PiliPlus/pages/danmaku/view.dart';
 import 'package:PiliPlus/pages/episode_panel/view.dart';
 import 'package:PiliPlus/pages/video/ai_conclusion/view.dart';
 import 'package:PiliPlus/pages/video/controller.dart';
+import 'package:PiliPlus/pages/video/device_download_sheet.dart';
 import 'package:PiliPlus/pages/video/introduction/local/controller.dart';
 import 'package:PiliPlus/pages/video/introduction/local/view.dart';
 import 'package:PiliPlus/pages/video/introduction/pgc/controller.dart';
@@ -1422,7 +1423,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                         width: 42,
                         height: 34,
                         child: IconButton(
-                          tooltip: '下载视频',
+                          tooltip: '下载到本机',
                           style: const ButtonStyle(
                             padding: WidgetStatePropertyAll(EdgeInsets.zero),
                           ),
@@ -1431,8 +1432,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                             size: 20,
                             color: colorScheme.onSurface,
                           ),
-                          onPressed: () =>
-                              videoDetailController.onDownload(this.context),
+                          onPressed: () => showDeviceDownloadSheet(this.context, videoDetailController.bvid),
                         ),
                       ),
                     videoDetailController.playedTime == null
@@ -1910,7 +1910,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                     width: 42,
                     height: 34,
                     child: IconButton(
-                      tooltip: '下载视频',
+                      tooltip: '下载到本机',
                       style: const ButtonStyle(
                         padding: WidgetStatePropertyAll(EdgeInsets.zero),
                       ),
@@ -1922,8 +1922,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                           Shadow(blurRadius: 1.5, color: Colors.black),
                         ],
                       ),
-                      onPressed: () =>
-                          videoDetailController.onDownload(this.context),
+                      onPressed: () => showDeviceDownloadSheet(this.context, videoDetailController.bvid),
                     ),
                   ),
                 _moreBtn(
@@ -1967,11 +1966,16 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
           onTap: () => videoDetailController.showNoteList(context),
           child: const Text('查看笔记'),
         ),
-      if (!videoDetailController.isFileSource)
+      if (!videoDetailController.isFileSource) ...[
+        PopupMenuItem(
+          onTap: () => showDeviceDownloadSheet(this.context, videoDetailController.bvid),
+          child: const Text('下载到本机（SnapAny）'),
+        ),
         PopupMenuItem(
           onTap: () => videoDetailController.onDownload(this.context),
-          child: const Text('下载视频'),
+          child: const Text('离线缓存（应用内）'),
         ),
+      ],
       if (videoDetailController.cover.value.isNotEmpty)
         PopupMenuItem(
           onTap: () =>

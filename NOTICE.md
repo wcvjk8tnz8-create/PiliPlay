@@ -97,6 +97,23 @@
     直达「下载视频」按钮、简介页增加显眼下载条，文案统一为「下载」
     （原为「缓存」）。下载服务与 `onDownload` 未改动。
 
+18. 0.2.0 原生 SwiftUI 重构：恢复并扩展 `ios-swiftui/` 工程
+    （新增 `Shared/Glass.swift`、`Shared/EmptyStateView.swift`、
+    `Features/Dynamic/DynamicView.swift`、`Features/History/HistoryView.swift`、
+    `Features/Download/DeviceDownloadView.swift`、
+    `Services/SnapAnyService.swift`、`Services/DeviceFileStore.swift`；
+    改写 `App/RootView.swift`、`Features/Profile/ProfileView.swift`、
+    `Features/Settings/SettingsView.swift`、
+    `Features/Video/VideoDetailView.swift`）。iOS 布局参考用户截图的
+    侧边栏 / 顶部胶囊标签栏（Liquid Glass 观感、无彩色渐变背景）。
+    **Core（接口 / WBI / buvid / bili_ticket / dm_img / 二维码 / 登录 /
+    凭据）保持原样**；`.github/workflows/ios.yml` 恢复 XcodeGen 出包。
+19. 新增 `scripts/snapany_download.py` 与
+    `lib/pages/video/device_download_sheet.dart`：「下载」语义改为
+    **直接到本机**（SnapAny 网页版 / 官方 REST API），应用内离线缓存
+    保留并改名区分。不伪造登录态、不绕过会员鉴权与计费。
+20. Android 保持 Flutter；版本 0.1.0 → 0.2.0（超大改动）。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。

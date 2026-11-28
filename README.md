@@ -168,12 +168,12 @@ guest 调 openURL
 
 ## 版本
 
-当前版本 **0.1.0**（完整记录见 [`VERSIONING.md`](VERSIONING.md)）。
+当前版本 **0.2.0**（完整记录见 [`VERSIONING.md`](VERSIONING.md)）。
 
 ```bash
 python3 scripts/bump.py small    # 小改动 → 0.0.1.1
 python3 scripts/bump.py major    # 大改动 → 0.0.2
-python3 scripts/bump.py huge     # 超大改动 → 0.1.0
+python3 scripts/bump.py huge     # 超大改动 → 0.2.0
 ```
 
 版本机制只作用于 `PiliPlay`；`smoothbili` Web 仓库已废弃归档，不再参与迭代。
@@ -182,84 +182,45 @@ python3 scripts/bump.py huge     # 超大改动 → 0.1.0
 
 > **注意**：`smoothbili` Web 仓库已废弃归档，本项目是唯一活跃仓库。
 
-## iOS 视觉风格（仍是同一套 Flutter）
+## 双前端（0.2.0）
 
-**iOS 和 Android 共用一份 Flutter 代码库**，没有第二个原生前端。
-区别只在**视图层的 ThemeData**：
+| 平台 | 前端 | 目录 | 构建 |
+|---|---|---|---|
+| **iOS** | **原生 SwiftUI**（Liquid Glass 观感） | [`ios-swiftui/`](ios-swiftui/) | `ios.yml` |
+| **Android** | Flutter（保持原样） | 仓库根 `lib/` | `android.yml` |
 
-| 平台 | 观感 |
+**布局**参考用户给的截图：左侧边栏 / 顶部胶囊标签栏两种形态可切换，
+五个 tab（首页 / 动态 / 历史记录 / 我的 / 搜索）、选中态玻璃胶囊、
+未登录时中央「登录后使用此功能」空状态。**不使用彩色渐变背景**，
+底色为纯深色。功能按当前 Flutter 版补齐：推荐/热门/排行、动态、历史、
+搜索（热搜/联想/排序/时长）、视频详情（分P/三连/评论/相关）、
+AVPlayer + Canvas 弹幕、扫码登录、UP 主空间、设置、赞助、下载到本机。
+
+> 0.1.0 曾把 iOS 做成「Flutter 里套 SwiftUI 观感」，本版按用户要求改回
+> **真的原生 SwiftUI**。Core（接口 / WBI / buvid 激活 / bili_ticket /
+> dm_img / 二维码 / 登录 / 凭据 / Keychain）一行未动，只在 Views 层扩展。
+
+### 下载 = 直接到本机（SnapAny）
+
+之前应用内「缓存」和「下载」混用，容易找不到。现在语义拆开：
+
+| 名称 | 行为 |
 |---|---|
-| iOS | SwiftUI 风格（磨砂导航栏、连续圆角分组、无墨水波纹、胶囊按钮、细分隔线） |
-| Android | 保持原有 Material / Flutter 观感 |
+| **下载到本机** | 通过 SnapAny 把 MP4 存到设备文件（iOS：`Documents/PiliPlay Downloads`，「文件」App 可见；Android/桌面：脚本输出到指定目录） |
+| **离线缓存（应用内）** | 原有的分P批量 / 断点 / 字幕弹幕一起存，仍在 Flutter 版完整实现 |
 
-实现位于 `lib/common/style/swiftui_style.dart`（ThemeData 二次整形）与
-`lib/common/widgets/swiftui/sections.dart`（可选的大标题 / 分组 / 行组件），
-由 `ThemeUtils.getThemeData` 在返回前调用。`关于 → SwiftUI 风格界面` 可手动切换，
-默认 iOS 开启、Android 关闭。
+SnapAny 两条路径：网页版 `https://snapany.com/zh/bilibili`（复制链接粘贴即可），
+或官方 REST API `POST https://api.snapany.com/openapi/v1/extract/post`
+（Key 在 `platform.snapany.com` 自建，新用户 50 次免费额度，只存本机）。
+脚本：[`scripts/snapany_download.py`](scripts/snapany_download.py)。
 
-**明确未改动**：`lib/http/`、WBI 签名、buvid 激活、bili_ticket、dm_img、
-`lib/pages/login/` 与二维码、`lib/utils/accounts*`、播放器 / 弹幕数据层、
-Hive 结构与设置导入兼容层。二维码与登录流程保持上游 PiliNara / PiliPlus 原样。
+**边界**：不伪造登录态、不篡改参数、不绕过会员鉴权与计费；
+清晰度以解析服务按该链接实际返回的为准。
 
-> 更正：先前一度加入了独立的 `ios-swiftui/` 原生工程并切换了 iOS 构建链，
-> 那不是本项目的方向，已移除；iOS 出包恢复为 `flutter build ios`。
+**已知差异（如实说明）**：SwiftUI 版尚未覆盖直播、番剧、双语字幕、
+弹幕屏蔽规则全集、应用内离线缓存等深层功能，这些仍在 Flutter 版；
+两端本地设置与登录态不共享（SwiftUI 用 UserDefaults + Keychain，Flutter 用 Hive）。
 
-## 修复：切换视频时短暂显示上一个视频 / 下载入口
-
-**切换视频残影**：`setDataSource` 复用同一个 Player / VideoController，
-`player.open()` 异步加载新片期间纹理里仍是上一视频的最后一帧，于是
-「切换后先看到上一个视频，加载完才变成下一个」。
-
-修复：`PlPlayerController.frameMasked`（`ValueNotifier<bool>`）在
-`setDataSource` 开头置 true，`player.open()` 后打开解除许可，新片
-`stream.videoParams` 给出有效尺寸时解除（6 秒兜底防死锁）。
-`SimpleVideo` 新增可选 `mask`，被遮挡时**仍渲染 Texture**、只叠一层
-不透明底色 —— 卸载 Texture 会切断原生 `VideoOutput.Resize` 链，
-反而回到上一轮修过的首帧黑屏死锁。主播放器与小窗都接入。
-
-**下载入口**：之前只有「⋮ 菜单 → 缓存视频」和简介操作行里一个叫
-「缓存」的小图标，一排 7~8 个图标里很难找。现在：
-
-- 播放器顶栏（普通态 / 全屏态）各加一个直达「下载视频」按钮
-- 简介页操作行下方加一条显眼的「下载视频 · 可选分P与清晰度」按钮
-- 全仓文案统一为「下载」（UGC / PGC / ⋮ 菜单）
-- 下载调用仍是 `onDownload`，功能与下载服务一行未改
-
-> **明确未改动**：接口、WBI 签名、buvid 激活、bili_ticket、dm_img、
-> 二维码、登录、凭据、数据层、设置兼容层、下载服务本身。
-
-## 修复：视频有时黑屏、切小窗才显示画面
-
-这是自 PiliNara / media-kit fork 继承的首帧可见性竞态，不是解码或网络问题。
-
-**根因**：fork 的 `SimpleVideoState._visible` 只在 `initState` 读一次
-`player.state.width/height`，之后仅靠 `player.stream.size` 翻转，且翻转时
-只 `rect.notifyListeners()` 而不 `setState`。`size` 是普通广播流、不重放
-当前值：widget 挂载晚于 size 事件时（复用 Player、切清晰度、小窗恢复等
-时序）事件永久丢失 → build 一直返回空 `SizedBox` → 没有 `Texture` →
-原生端不触发 `VideoOutput.Resize` → `controller.rect` 一直为 null → 死锁式
-黑屏。切小窗会新建 `SimpleVideo` State 重新 `initState`，才读到有效尺寸，
-所以表现为「切到小窗才显示画面」。
-
-**修复**：`lib/plugin/pl_player/widgets/simple_video.dart` 是同名同 API 的
-本地修复版，三处引用（`view.dart` / `pip_mini_video_content.dart` /
-`gallery_viewer.dart`）只改了 import：
-
-- `_visible` 初值同时看 `state.width/height` 与 `state.videoParams`
-- 订阅 `stream.size` + `stream.videoParams`，任一变化都 `setState`
-- 首帧后 post-frame 复判 + 最多 4 次 350ms 保底重试
-- **关键**：有 textureId 且确认有视频输出时，即使 rect 还没到也渲染
-  `Texture`（父级约束 / 16:9 兜底尺寸），让原生端触发 Resize 回填 rect，
-  打破「没有 Texture 就没有 rect」的死锁
-- 保留 1×1 rect 时盖 fill 色的原行为
-
-> 未改动 `androidAttachSurfaceAfterVideoParameters`（保持上游值）。
-> fork 注释指出该值为 false 时首帧可能画成纯色，但 videoParams 到达后会
-> 重设 surface 尺寸并恢复，不是「持续黑屏到切小窗」的原因；动它反而有
-> 引入解码器 / vo 时序回归的风险。
-
-**明确未改动**：接口、WBI 签名、buvid、bili_ticket、dm_img、二维码、
-登录、凭据、数据层、播放器控制器。
 
 ## 主题色
 
