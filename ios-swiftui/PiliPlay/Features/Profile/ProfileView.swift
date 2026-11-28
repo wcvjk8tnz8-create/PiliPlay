@@ -51,7 +51,7 @@ struct MineView: View {
     private var profileHeader: some View {
         if credentials.isLogin {
             HStack(spacing: 14) {
-                RemoteImage(url: CDN.normalize(myInfo?.face?.value)) {
+                RemoteImage(url: avatarURL) {
                     Circle().fill(Theme.pink.opacity(0.18))
                 }
                 .frame(width: 56, height: 56)
@@ -79,6 +79,12 @@ struct MineView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
         }
+    }
+
+    /// 头像：先解开 MyInfo，再取 LooseString.value（避免双层 Optional 反模式）
+    private var avatarURL: URL? {
+        guard let info = myInfo, let face = info.face else { return nil }
+        return CDN.normalize(face.value)
     }
 
     private func load() async {
