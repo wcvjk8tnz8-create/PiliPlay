@@ -15,6 +15,7 @@ import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:path/path.dart' as path;
+import 'package:PiliPlus/utils/default_settings.dart';
 
 abstract final class GStorage {
   static late final Box<UserInfoData> userInfo;
@@ -79,6 +80,9 @@ abstract final class GStorage {
         },
       ).then((res) => watchProgress = res),
     ]);
+
+    // 出厂推荐设置：只补齐缺失键，不覆盖用户已有配置
+    DefaultSettings.seed();
 
     if (Pref.saveReply) {
       reply = await Hive.openBox<Uint8List>(

@@ -6,52 +6,65 @@
 |---|---|---|
 | PiliPlus（上游） | https://github.com/bggRGjQaUbCoE/PiliPlus | GPL-3.0 |
 | PiliNara（直接来源） | https://github.com/Starfallan/PiliNara | GPL-3.0 |
-| **SmoothBili（本仓库）** | https://github.com/wcvjk8tnz8-create/smoothbili-flutter | **GPL-3.0** |
+| **PiliPlay（本仓库）** | https://github.com/wcvjk8tnz8-create/PiliPlay | **GPL-3.0** |
 
 本仓库由 `Starfallan/PiliNara` 的 `main` 分支 fork 而来（commit `eca9c04eb59e`），
-在其之上做定制。PiliNara 本身基于 `bggRGjQaUbCoE/PiliPlus`。
+先前曾以 SmoothBili 名义发布，现统一改名为 **PiliPlay**。
 在此向两个项目的原作者及所有贡献者致谢。
 
 ## 本仓库的修改
 
-1. 应用显示名改为 `SmoothBili · 哔哩滑滑`（`lib/common/constants.dart`、
-   `ios/Runner/Info.plist`、桌面端配置）。
-2. iOS `PRODUCT_BUNDLE_IDENTIFIER` 改为 `com.smoothbili.flutter`，以便与上游共存安装。
-3. 替换全部 iOS AppIcon 尺寸及 `assets/images/logo/logo.png`。
-4. `lib/pages/about/view.dart`：修改副标题，新增「赞助开发者」入口，展示
-   `assets/images/alipayhk.png`（AlipayHK 收款码）。
-5. 重写 `.github/workflows/ios.yml`，新增 `scripts/report_build_failure.py` 与
-   `scripts/make_altstore_source.py`；其余工作流仅调整产物文件名。
-6. 重写 `README.md` / `README.en.md`，新增本文件。
+1. 应用名 / iOS 显示名改为 `PiliPlay`；iOS `PRODUCT_BUNDLE_IDENTIFIER`
+   改为 `com.piliplay.app`，以便与上游共存安装。
+2. 替换全部 iOS AppIcon 尺寸、启动屏 6 张（浅/深 × 1x/2x/3x）及
+   `assets/images/logo/logo*.png`，并提供透明底素材。
+3. 新增 `lib/utils/default_settings.dart`：出厂推荐设置（仅补齐缺失键、
+   不覆盖用户改动），在 `GStorage.init()` 里调用；关于页提供一键恢复。
+   刻意排除 `buvid` / `blockUserID` / `quickFavId` 三项个人数据。
+4. 新增中英文字体分离：`lib/utils/storage_key.dart` /
+   `storage_pref.dart` / `lib/utils/theme_utils.dart` /
+   `lib/pages/setting/pages/dual_font_page.dart`。拉丁字体作 `fontFamily`
+   首选、中文字体作 `fontFamilyFallback`，依赖 Flutter 字形级回退。
+5. 新增 `lib/pages/link_card/view.dart`（纯 Flutter 链接卡片页）与
+   `lib/utils/link_opener.dart`；修改 `lib/utils/page_utils.dart`、
+   `lib/pages/login/web_login_view.dart`、`lib/pages/about/view.dart`、
+   `ios/Runner/Info.plist`，统一外部链接入口并兼容 LiveContainer。
+6. 品牌化导出文件名（`piliplay_*`）、WebDAV 备份名、归档字体名、
+   下载目录、日志前缀、VSCode 配置、各平台显示名与 CI 产物名。
+7. 重写 `.github/workflows/ios.yml` 与 `scripts/` 下的辅助脚本，
+   新增 `README.md` / `README.en.md` / 本文件。
+8. `pubspec.yaml` 的 Dart 包名 `PiliPlus` 保留：1446 个 Dart 文件依赖
+   `import 'package:PiliPlus/...'`，改名会导致整体编译失败（仅内部包名）。
 
-**未改动**：所有业务功能代码、B 站接口实现、播放器与弹幕逻辑，以及
-`pubspec.yaml` 中的 Dart 包名 `PiliPlus`（1446 个 Dart 文件依赖此包名，
-改动会导致编译失败；它只是内部包名，用户界面不可见）。
+## 保留的技术标识（重要）
 
-7. 替换 `ios/Runner/Assets.xcassets/LaunchImage.imageset/` 全部 6 张启动屏图
-   （浅色/深色 × 1x/2x/3x），并提供透明底 logo 素材；
-   `assets/images/logo/logo*.png` 同步改为透明底。
-8. 新增 `lib/utils/link_opener.dart`，并修改 `lib/utils/page_utils.dart`、
-   `lib/utils/storage_key.dart`、`lib/utils/storage_pref.dart`、
-   `lib/pages/about/view.dart`、`ios/Runner/Info.plist`，用于兼容
-   LiveContainer 等容器环境下的外部链接跳转（详见 README）。
+以下 `com.example.pilinara` / `pilinara` 标识**有意保留**，属于内部技术标识，
+用户不可见；改动会破坏功能，故不做品牌替换：
+
+| 位置 | 原因 |
+|---|---|
+| `android/app/build.gradle.kts` / `AndroidManifest.xml` 的 package | 与 Kotlin/Java 源码包名一致 |
+| `lib/utils/android/bindings.g.dart` / `tool/jnigen.dart` | jnigen 生成的 JNI 类路径 `com/example/pilinara/AndroidHelper` |
+| `lib/services/audio_handler.dart` / `lib/utils/ios/pip_helper.dart` | MethodChannel 名需与原生端一致 |
+| `linux/CMakeLists.txt` / `windows/CMakeLists.txt` 的 `BINARY_NAME` | 与打包脚本、桌面文件路径耦合 |
+| `macos/Runner.xcodeproj` 的 `pilinara.app` | Xcode 产物路径 |
+| `lib/pages/webview/view.dart` 的 linux context menu id | 与原生插件注册名一致 |
+| `lib/http/api.dart` 的上游 releases URL | 用于检查 PiliNara 上游更新 |
+| `CHANGELOG.md` 的历史条目 | 上游变更记录，不应改写 |
 
 ## 许可义务
 
-- 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 文件完整保留。
-- 任何再分发（含编译后的 IPA / APK）都需遵守 GPL-3.0：提供对应源代码、
+- 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。
+- 任何再分发（含 IPA / APK）需遵守 GPL-3.0：提供对应源代码、
   保留版权与许可声明、并明确标注修改。
-- 上游项目各自的版权声明、第三方依赖许可（见 `assets/shaders/LICENSE`、
-  `lib/utils/accounts/account_manager/LICENSE`、`assets/danmaku_merge/NOTICE.pakku`）
-  均原样保留。
+- 第三方依赖许可（`assets/shaders/LICENSE`、
+  `lib/utils/accounts/account_manager/LICENSE`、
+  `assets/danmaku_merge/NOTICE.pakku`）原样保留。
 
-## 与 SmoothBili Web 仓库的关系
+## 声明
 
-另有独立仓库 `smoothbili`（Next.js Web 客户端 + SwiftUI 原生客户端，AGPL-3.0）。
-本仓库与其**代码不共享、许可证不同**（此处为 GPL-3.0），请勿混用或互相套用许可条款。
-
-## 第三方内容
-
-本项目通过 B 站公开接口读取并展示视频、封面、弹幕等内容，
-版权归哔哩哔哩及原作者所有。本项目不存储、不二次分发任何站内内容，
-不提供任何破解或绕过会员限制的能力。
+本项目仅供个人学习和测试使用，与哔哩哔哩官方无任何关联、未获授权或认可。
+所用 API 均来自官方网站公开接口。**不提供任何破解内容，不解锁大会员画质或
+付费内容，不提供任何绕过会员限制、鉴权或计费的工具与脚本**。
+站内视频、封面、弹幕等版权归哔哩哔哩及原作者所有。
+本项目永久免费、无广告、非盈利，赞助不解锁任何特权。

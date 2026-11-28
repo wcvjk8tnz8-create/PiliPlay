@@ -351,6 +351,8 @@ abstract final class SettingBoxKey {
       foldDepth = 'foldDepth',
       remarkReplaceName = 'remarkReplaceName',
       appFont = 'appFont',
+  cjkFontFamily = 'cjkFontFamily',
+  latinFontFamily = 'latinFontFamily',
       customAppFont = 'customAppFont',
       customAppFontNames = 'customAppFontNames';
 }

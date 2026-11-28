@@ -1768,6 +1768,14 @@ abstract final class Pref {
 
   static String? get appFont => _setting.get(SettingBoxKey.appFont);
 
+  /// 全局中文字体（CJK 字符优先使用）
+  static String? get cjkFontFamily =>
+      _setting.get(SettingBoxKey.cjkFontFamily);
+
+  /// 全局英文/数字字体（拉丁字符优先使用）
+  static String? get latinFontFamily =>
+      _setting.get(SettingBoxKey.latinFontFamily);
+
   static bool get enableDocProvider =>
       _setting.get(SettingBoxKey.enableDocProvider, defaultValue: false);
 

@@ -14,18 +14,18 @@ icon = f"https://raw.githubusercontent.com/{a.repo}/main/assets/images/logo/logo
 ver = (a.app_version or a.tag.replace("ios-v", "")).split("+")[0]
 build = a.app_version.split("+")[1] if "+" in (a.app_version or "") else a.tag
 src = {
-    "name": "SmoothBili · 哔哩滑滑",
-    "identifier": "com.smoothbili.flutter.source",
+    "name": "PiliPlay",
+    "identifier": "com.piliplay.app.source",
     "subtitle": "无广告 · 不追踪 · 非盈利",
     "description": ("基于 PiliNara（PiliPlus 增强分支, GPL-3.0）定制的第三方 B 站客户端。"
                     "IPA 为未签名构建，由 AltStore / SideStore 用你自己的 Apple ID 签名安装。"),
     "website": f"https://github.com/{a.repo}",
     "iconURL": icon,
     "tintColor": "#FB7299",
-    "featuredApps": ["com.smoothbili.flutter"],
+    "featuredApps": ["com.piliplay.app"],
     "apps": [{
-        "name": "哔哩滑滑",
-        "bundleIdentifier": "com.smoothbili.flutter",
+        "name": "PiliPlay",
+        "bundleIdentifier": "com.piliplay.app",
         "developerName": "SmoothBili 开源项目",
         "subtitle": "PiliNara 定制版 · 无广告 · 不追踪",
         "localizedDescription": ("完整保留 PiliPlus / PiliNara 功能：动态、直播、番剧、离线缓存、"

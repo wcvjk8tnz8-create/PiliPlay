@@ -19,6 +19,8 @@ import 'package:PiliPlus/utils/date_utils.dart';
 import 'package:PiliPlus/utils/device_utils.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
+import 'package:PiliPlus/utils/default_settings.dart';
+import 'package:PiliPlus/pages/setting/pages/dual_font_page.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
@@ -131,7 +133,7 @@ class _AboutPageState extends State<AboutPage> {
                 Text(
                   '基于 PiliNara / PiliPlus 定制 · 无广告不追踪',
                   style: TextStyle(color: outline),
-                  semanticsLabel: 'SmoothBili · 哔哩滑滑',
+                  semanticsLabel: 'PiliPlay',
                 ),
                 const Icon(
                   Icons.accessibility_new,
@@ -199,7 +201,7 @@ Commit Hash: ${BuildConfig.commitHash}''',
                       Image.asset('assets/images/alipayhk.png'),
                       const SizedBox(height: 12),
                       const Text(
-                        'SmoothBili 永久免费、无广告、非盈利。\n'
+                        'PiliPlay 永久免费、无广告、非盈利。\n'
                         '赞助不解锁任何特权，仅用于覆盖开发成本。',
                         textAlign: TextAlign.center,
                       ),
@@ -249,6 +251,30 @@ Commit Hash: ${BuildConfig.commitHash}''',
               size: 20,
               color: _forceInAppLinks ? theme.colorScheme.primary : outline,
             ),
+          ),
+          ListTile(
+            onTap: () => Get.to(() => const DualFontPage()),
+            leading: const Icon(Icons.translate_outlined),
+            title: const Text('中英文字体'),
+            subtitle: Text('中文一套、英文/数字一套，分别全局指定', style: subTitleStyle),
+            trailing: Icon(Icons.arrow_forward, size: 16, color: outline),
+          ),
+          ListTile(
+            onTap: () => showConfirmDialog(
+              context: context,
+              title: const Text('恢复推荐设置'),
+              content: Text(
+                '将 ${DefaultSettings.count} 项设置恢复为出厂推荐值。'
+                '你自定义的配置会被覆盖，登录信息不受影响。',
+              ),
+              onConfirm: () {
+                DefaultSettings.reset();
+                SmartDialog.showToast('已恢复，重启应用后完全生效');
+              },
+            ),
+            leading: const Icon(Icons.settings_backup_restore_outlined),
+            title: const Text('恢复 PiliPlay 推荐设置'),
+            subtitle: Text('一键回到维护者预设', style: subTitleStyle),
           ),
           ListTile(
             onTap: () =>

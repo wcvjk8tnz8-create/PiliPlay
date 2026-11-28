@@ -7,7 +7,7 @@ import 'package:PiliPlus/pages/login/controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:get/get.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:PiliPlus/utils/link_opener.dart';
 
 class WebLoginView extends StatefulWidget {
   const WebLoginView({
@@ -253,11 +253,6 @@ class _WebLoginViewState extends State<WebLoginView>
     if (!mounted || open != true) {
       return;
     }
-    if (!await launchUrl(
-      target,
-      mode: LaunchMode.externalNonBrowserApplication,
-    )) {
-      await launchUrl(target, mode: LaunchMode.externalApplication);
-    }
+    await LinkOpener.open(target.toString());
   }
 }

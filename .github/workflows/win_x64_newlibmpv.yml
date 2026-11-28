@@ -58,14 +58,14 @@ jobs:
       # 产物重命名为含有 NewLibmpv 后缀
       - name: Prepare Upload
         run: |
-          mkdir -p Release/SmoothBili-Win
-          mkdir -p SmoothBili-Win-Setup
-          mv build/windows/x64/runner/Release/* Release/SmoothBili-Win/
-          mv dist/**/*.exe SmoothBili-Win-Setup/SmoothBili_windows_${{env.version}}_x64_NewLibmpv_setup.exe
+          mkdir -p Release/PiliPlay-Win
+          mkdir -p PiliPlay-Win-Setup
+          mv build/windows/x64/runner/Release/* Release/PiliPlay-Win/
+          mv dist/**/*.exe PiliPlay-Win-Setup/PiliPlay_windows_${{env.version}}_x64_NewLibmpv_setup.exe
 
       - name: Compress
         run: |
-          Compress-Archive -Path "Release/SmoothBili-Win" -DestinationPath "SmoothBili_windows_${{env.version}}_x64_NewLibmpv_portable.zip"
+          Compress-Archive -Path "Release/PiliPlay-Win" -DestinationPath "PiliPlay_windows_${{env.version}}_x64_NewLibmpv_portable.zip"
         shell: pwsh
 
       - name: Release
@@ -76,19 +76,19 @@ jobs:
           name: ${{ github.event.inputs.tag }}
           target_commitish: ${{ github.sha }}
           files: |
-            SmoothBili_windows_*_NewLibmpv_portable.zip
-            SmoothBili-Win-Setup/SmoothBili_windows_*_NewLibmpv_setup.exe
+            PiliPlay_windows_*_NewLibmpv_portable.zip
+            PiliPlay-Win-Setup/PiliPlay_windows_*_NewLibmpv_setup.exe
 
       - name: Upload windows file release
         uses: actions/upload-artifact@v7
         with:
           archive: false
           name: Windows-file-x64-NewLibmpv-release
-          path: SmoothBili_windows_*_NewLibmpv_portable.zip
+          path: PiliPlay_windows_*_NewLibmpv_portable.zip
 
       - name: Upload windows setup release
         uses: actions/upload-artifact@v7
         with:
           archive: false
           name: Windows-setup-x64-NewLibmpv-release
-          path: SmoothBili-Win-Setup/SmoothBili_windows_*_NewLibmpv_setup.exe
+          path: PiliPlay-Win-Setup/PiliPlay_windows_*_NewLibmpv_setup.exe

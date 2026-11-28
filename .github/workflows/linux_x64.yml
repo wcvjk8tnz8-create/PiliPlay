@@ -46,19 +46,19 @@ jobs:
         run: flutter build linux --release --dart-define-from-file=pili_release.json --no-pub
 
       - name: Package .tar.gz
-        run: tar -zcvf SmoothBili_linux_${{ env.version }}_amd64.tar.gz -C build/linux/x64/release/bundle .
+        run: tar -zcvf PiliPlay_linux_${{ env.version }}_amd64.tar.gz -C build/linux/x64/release/bundle .
 
       - name: Packege deb
         run: |
           printf "建立构建目录...\n"
-          mkdir "SmoothBili_linux_${{ env.version }}_amd64"
-          pushd "SmoothBili_linux_${{ env.version }}_amd64"
-          mkdir -p opt/SmoothBili
+          mkdir "PiliPlay_linux_${{ env.version }}_amd64"
+          pushd "PiliPlay_linux_${{ env.version }}_amd64"
+          mkdir -p opt/PiliPlay
           mkdir -p usr/share/applications
           mkdir -p usr/share/icons/hicolor/512x512/apps
 
           printf "复制文件...\n"
-          cp -r ../build/linux/x64/release/bundle/* opt/SmoothBili
+          cp -r ../build/linux/x64/release/bundle/* opt/PiliPlay
           cp -r ../assets/linux/DEBIAN .
           cp ../assets/linux/com.example.pilinara.desktop usr/share/applications
           cp ../assets/images/logo/logo.png usr/share/icons/hicolor/512x512/apps/pilinara.png
@@ -74,9 +74,9 @@ jobs:
           sed -i "9s/size_need_change/${SIZE_KB}/g" DEBIAN/control
 
           printf "生成并写入 md5sums ...\n"
-          md5sum opt/SmoothBili/pilinara >> DEBIAN/md5sums
-          md5sum opt/SmoothBili/lib/* >> DEBIAN/md5sums
-          md5sum opt/SmoothBili/data/icudtl.dat >> DEBIAN/md5sums
+          md5sum opt/PiliPlay/pilinara >> DEBIAN/md5sums
+          md5sum opt/PiliPlay/lib/* >> DEBIAN/md5sums
+          md5sum opt/PiliPlay/data/icudtl.dat >> DEBIAN/md5sums
 
           printf "设置权限...\n"
           chmod 0644 DEBIAN/control
@@ -87,8 +87,8 @@ jobs:
 
           printf "打包 deb 文件...\n"
           popd
-          dpkg-deb --build --verbose --root-owner-group "SmoothBili_linux_${{ env.version }}_amd64"
-          printf "完成: SmoothBili_linux_%s_amd64.deb\n" "${{ env.version }}"
+          dpkg-deb --build --verbose --root-owner-group "PiliPlay_linux_${{ env.version }}_amd64"
+          printf "完成: PiliPlay_linux_%s_amd64.deb\n" "${{ env.version }}"
         shell: bash
 
       - name: Packege rpm
@@ -125,13 +125,13 @@ jobs:
           %build
 
           %install
-          mkdir -p %{buildroot}/opt/SmoothBili
-          cp -r bundle/* %{buildroot}/opt/SmoothBili/
+          mkdir -p %{buildroot}/opt/PiliPlay
+          cp -r bundle/* %{buildroot}/opt/PiliPlay/
 
           # 二进制权限与命令行入口
-          chmod 755 %{buildroot}/opt/SmoothBili/pilinara
+          chmod 755 %{buildroot}/opt/PiliPlay/pilinara
           mkdir -p %{buildroot}/usr/bin
-          ln -sf /opt/SmoothBili/pilinara %{buildroot}/usr/bin/pilinara
+          ln -sf /opt/PiliPlay/pilinara %{buildroot}/usr/bin/pilinara
 
           # 桌面集成
           mkdir -p %{buildroot}/usr/share/applications
@@ -149,7 +149,7 @@ jobs:
           gtk-update-icon-cache -q -t -f %{_datadir}/icons/hicolor || true
 
           %files
-          /opt/SmoothBili
+          /opt/PiliPlay
           /usr/bin/pilinara
           /usr/share/applications/com.example.pilinara.desktop
           /usr/share/icons/hicolor/512x512/apps/pilinara.png
@@ -165,9 +165,9 @@ jobs:
           rpmbuild --define "_topdir $RPM_BUILD_ROOT" -bb "$RPM_BUILD_ROOT/SPECS/pilinara.spec"
 
           printf "移动生成的 RPM...\n"
-          find "$RPM_BUILD_ROOT/RPMS" -name "*.rpm" -exec mv {} "SmoothBili_linux_${{ env.version }}_amd64.rpm" \;
+          find "$RPM_BUILD_ROOT/RPMS" -name "*.rpm" -exec mv {} "PiliPlay_linux_${{ env.version }}_amd64.rpm" \;
 
-          printf "完成: SmoothBili_linux_%s_amd64.rpm\n" "${{ env.version }}"
+          printf "完成: PiliPlay_linux_%s_amd64.rpm\n" "${{ env.version }}"
         shell: bash
 
       - name: Package AppImage
@@ -208,9 +208,9 @@ jobs:
           sed -i 's|Icon=pilinara|Icon=pilinara|g' "$APPDIR/com.example.pilinara.desktop"
 
           printf "打包 AppImage...\n"
-          ARCH=x86_64 ./appimagetool-x86_64.AppImage "$APPDIR" "SmoothBili_linux_${{ env.version }}_amd64.AppImage"
+          ARCH=x86_64 ./appimagetool-x86_64.AppImage "$APPDIR" "PiliPlay_linux_${{ env.version }}_amd64.AppImage"
 
-          printf "完成: SmoothBili_linux_%s_amd64.AppImage\n" "${{ env.version }}"
+          printf "完成: PiliPlay_linux_%s_amd64.AppImage\n" "${{ env.version }}"
         shell: bash
 
       - name: Release
@@ -221,35 +221,35 @@ jobs:
           name: ${{ github.event.inputs.tag }}
           target_commitish: ${{ github.sha }}
           files: |
-            SmoothBili_linux_*.tar.gz
-            SmoothBili_linux_*.deb
-            SmoothBili_linux_*.rpm
-            SmoothBili_linux_*.AppImage
+            PiliPlay_linux_*.tar.gz
+            PiliPlay_linux_*.deb
+            PiliPlay_linux_*.rpm
+            PiliPlay_linux_*.AppImage
 
       - name: Upload linux targz package
         uses: actions/upload-artifact@v7
         with:
           archive: false
           name: Linux_targz_amd64_packege
-          path: SmoothBili_linux_*.tar.gz
+          path: PiliPlay_linux_*.tar.gz
 
       - name: Upload linux deb package
         uses: actions/upload-artifact@v7
         with:
           archive: false
           name: Linux_deb_amd64_package
-          path: SmoothBili_linux_*.deb
+          path: PiliPlay_linux_*.deb
 
       - name: Upload linux rpm package
         uses: actions/upload-artifact@v7
         with:
           archive: false
           name: Linux_rpm_amd64_package
-          path: SmoothBili_linux_*.rpm
+          path: PiliPlay_linux_*.rpm
 
       - name: Upload linux AppImage package
         uses: actions/upload-artifact@v7
         with:
           archive: false
           name: Linux_AppImage_amd64_package
-          path: SmoothBili_linux_*.AppImage
+          path: PiliPlay_linux_*.AppImage

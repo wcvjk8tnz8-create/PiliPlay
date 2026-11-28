@@ -1,113 +1,100 @@
 <div align="center">
-  <img width="160" height="160" src="assets/images/logo/logo.png" alt="SmoothBili">
-  <h1>SmoothBili · 哔哩滑滑</h1>
+  <img width="160" height="160" src="assets/images/logo/logo.png" alt="PiliPlay">
+  <h1>PiliPlay</h1>
   <p><b>无广告 · 不追踪 · 非盈利</b> 的第三方哔哩哔哩客户端</p>
 </div>
 
+基于 [PiliNara](https://github.com/Starfallan/PiliNara)（
+[PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus) 的增强分支）定制，
+完整保留上游全部功能，只做品牌、默认配置、字体与外部链接兼容层的改动。
+Flutter 3.47 + GetX + media_kit，覆盖 Android / iOS / iPad / Windows / macOS / Linux。
+
 ---
 
-## 这是什么
+## 本分支新增了什么
 
-本仓库是 **[PiliNara](https://github.com/Starfallan/PiliNara)** 的定制分支，而 PiliNara 又是
-**[PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus)** 的增强 Fork。
-三个项目都是 Flutter 写的开源 B 站客户端，**完整保留上游全部功能**，本项目只做品牌与分发的定制。
-
-首页三 Tab（首页 / 动态 / 媒体库）、直播、番剧、私信、消息、稍后再看、离线缓存、多账号、
-应用内小窗、双语字幕、合并弹幕、高能进度条、弹幕屏蔽规则、推荐/动态/评论过滤、
-自定义 CDN 节点、平板键盘控制……全部来自上游，详见
-[PiliNara README 改动清单](https://github.com/Starfallan/PiliNara#改动说明未来计划)。
-
-> 为什么基于源码而不是另写一套：上游约 **1753 个文件、1446 个 Dart 文件**，
-> 功能量远超一个从零起步的轻量客户端。想要「像 PiliNara」，最诚实的方式就是用它。
-
-## 本分支做了什么
-
-| 项 | 改动 |
+| 能力 | 说明 |
 |---|---|
-| 应用名 | `PiliNara` → **SmoothBili · 哔哩滑滑** |
-| iOS 显示名 | `哔哩滑滑` |
-| iOS Bundle ID | `com.example.pilinara` → `com.smoothbili.flutter`（可与上游共存） |
-| 图标 | 全部 iOS AppIcon 尺寸 + 应用内 logo 重新生成 |
-| 关于页 | 改为本项目说明，新增「赞助开发者」入口（AlipayHK 收款码） |
-| 出包 | 重写 iOS workflow：未签名 IPA + GitHub Release + AltStore/SideStore 源 |
-| 文档 | 本 README 与 `NOTICE.md`（署名与许可说明） |
+| **出厂推荐设置** | 新装即是维护者调好的一份配置（105 项），无需手动导入。只补齐缺失键，不覆盖用户改动；关于页可一键恢复 |
+| **中英文字体分离** | 中文（CJK）一套、英文/数字一套，分别全局指定。利用 Flutter 字形级回退实现，见「关于 → 中英文字体」 |
+| **外部链接兼容** | 容器环境下失败自动弹出纯 Flutter 链接卡片（可复制 / 系统打开 / 交给 LiveContainer / 应用内网页），不再「点了没反应」 |
+| **品牌统一** | 应用名、图标、iOS 显示名与 Bundle ID、导出文件名、WebDAV 备份名、下载目录、CI 产物名全部改为 PiliPlay |
+| **iOS 自动出包** | GitHub Actions 产出未签名 IPA + Release + AltStore/SideStore 源 |
 
-**没有改动**：`pubspec.yaml` 里的 Dart 包名 `PiliPlus` 保留 —— 1446 个 Dart 文件
-全部使用 `import 'package:PiliPlus/...'`，改包名会让整个工程编译失败。
-这只是内部包名，用户不可见。各功能实现、接口策略、播放器一律保持上游原样，便于后续同步上游更新。
+### 与其它客户端的功能对标
 
-## 许可与署名（重要）
+调研了 bilimiao、BiliPai、BiliSail、Bilby、PiliAuroraNext、ReBiliClient 等。
+上游 PiliPlus / PiliNara 已覆盖绝大多数：
 
-- 上游许可证：**GPL-3.0**。本仓库同样采用 GPL-3.0，见 [`LICENSE`](LICENSE)。
-- 完整署名与修改说明见 [`NOTICE.md`](NOTICE.md)。
-- 若你要再分发（包括 IPA），需同样以 GPL-3.0 提供对应源码，并保留上述署名。
-- 与现有 Web 版仓库 [`smoothbili`](https://github.com/wcvjk8tnz8-create/smoothbili)
-  （Next.js / SwiftUI，AGPL-3.0）是**两个独立仓库、两套许可证**，互不混用。
+| 功能 | 状态 |
+|---|---|
+| 动态 / 直播 / 番剧 / 私信 / 消息 / 稍后再看 / 多账号 | ✅ 上游 |
+| 离线缓存（分P批量、断点、字幕与弹幕、文件夹管理） | ✅ 上游 |
+| 应用内小窗、投屏 DLNA、系统媒体控制、后台音频 | ✅ 上游 |
+| 双语字幕、AI 字幕、SponsorBlock、超分 shader | ✅ 上游 |
+| 合并弹幕、列表式屏蔽规则、高能进度条 | ✅ PiliNara |
+| 推荐/动态/评论过滤、UP 主备注、CDN 节点测速 | ✅ PiliNara |
+| WebDAV 设置备份、字体池（按内容去重、ttc） | ✅ 上游 |
+| 弹幕/字幕/应用字体自定义 | ✅ 上游 → 本分支扩展为**中英分离** |
+| 时光机（按历史日期回看排行） / 对话式 Agent 搜索 | ⚠️ 少数客户端独有，未移植 |
+
+未移植的两项需要额外接口与大量新页面，风险高于收益；上游本身就是同类里
+功能覆盖最全的实现，本分支优先把「默认好用」和「容器可用」做扎实。
+
+## 预设设置说明
+
+关于页「恢复 PiliPlay 推荐设置」与首次启动 seed 共用
+`lib/utils/default_settings.dart`。刻意排除了三份**个人数据**，
+避免所有用户共用同一份导致串号或触发风控：
+
+- `buvid`：设备指纹，应由客户端自行生成
+- `blockUserID`：个人黑名单 ID
+- `quickFavId`：个人收藏夹 ID
+
+其中包含 `forceInAppLinks: true`（外链兼容默认开启）与
+`openInBrowser: false`，所以新装在 LiveContainer 里也不会卡在跳浏览器。
+
+## 中英文字体
+
+「关于 → 中英文字体」里分别选择。原理：把英文/数字字体设为 `fontFamily`
+首选，中文字体放进 `fontFamilyFallback`；Flutter 按字形缺字逐字符回退，
+于是拉丁字符用第一套、CJK 字符落到第二套。只设一套时也能正常工作。
+字体文件在「字体设置」页导入，会自动出现在选择器里。
+
+## LiveContainer 里外链为什么跳不了浏览器
+
+```
+普通 App ：系统 → 你的 App（独立进程，Info.plist 被系统识别）
+容器环境 ：系统 → LiveContainer 宿主 → 加载 guest IPA（同一进程）
+```
+
+系统只认**宿主**的 `Info.plist`，guest 里的
+`LSApplicationQueriesSchemes` / `CFBundleURLTypes` 不作数，
+`UIApplication.shared` 也属于宿主。LiveContainer 还会 hook guest 的
+`openURL`（`TweakLoader/UIKit+GuestHooks.m`），改写成
+`livecontainer://open-web-page?url=…` 再弹确认框 —— 框被吞掉时就是「没反应」。
+
+本分支的 `LinkOpener` 不再依赖单一通道：系统浏览器失败后直接推
+`LinkCardPage`（纯 Flutter、零原生插件），链接可见可复制，四个按钮
+（复制 / 系统打开 / 交给 LiveContainer / 应用内网页）任一失败都不影响页面。
+想让 Safari 正常弹出，只能以独立 App 安装（AltStore / Sideloadly）。
 
 ## iOS 安装
 
-Release 里提供 **`SmoothBili_ios_*.ipa`**，为**未签名**构建（约 25 MB），
-不含任何证书，需由你自己的 Apple ID 签名：
+Release 提供 **`PiliPlay_ios_*.ipa`**（未签名，约 25 MB）：
 
-1. 用 **AltStore / SideStore / Sideloadly** 打开 IPA，填入自己的 Apple ID 安装
-2. iOS 16+ 开启「设置 → 隐私与安全性 → 开发者模式」
-3. 「设置 → 通用 → VPN 与设备管理」里信任你的 Apple ID
-4. 免费签名 **7 天**有效；把 Release 里的 `smoothbili-source.json` 加为 AltStore / SideStore 源可订阅更新
+1. AltStore / SideStore / Sideloadly + 自己的 Apple ID 签名安装
+2. iOS 16+ 开启「开发者模式」，在「VPN 与设备管理」信任证书
+3. 免费签名 7 天有效；把 `piliplay-source.json` 加为 AltStore/SideStore 源可订阅更新
 
-也可在 Actions 里手动触发「SmoothBili · iOS」自行构建，或 push `ios-v*` tag 自动发 Release。
+> Bundle ID 为 `com.piliplay.app`。从旧版 SmoothBili 升级会被视为新 App，
+> 登录与设置需重新导入 —— 但新装已带推荐设置，通常不必导入。
 
-> 只安装自己构建或从本仓库 Release 下载的 IPA。来路不明的修改版可能窃取账号信息。
-> 建议用**备用 Apple ID** 签名，登录 B 站时也建议使用备用账号。
+## 许可与声明
 
-## 在 LiveContainer 里用：为什么跳不了浏览器
-
-**现象**：点「项目源码」「问题反馈」「赞助」等外链没反应，或提示 `Could not launch ...`。
-但系统里正常安装的 App 都能跳。
-
-**原因**（不是本项目的 bug，是容器的架构限制）：
-
-```
-普通 App ：系统 → 你的 App（独立进程，自己的 Info.plist 被系统识别）
-容器环境 ：系统 → LiveContainer 宿主 → 加载 guest IPA（同一个进程）
-```
-
-- 系统只认**宿主**的 `Info.plist`。guest IPA 里写的
-  `LSApplicationQueriesSchemes` / `CFBundleURLTypes` / Associated Domains
-  全部不作数，`UIApplication.shared` 也是宿主的。
-- LiveContainer 还会注入 hook 拦截 guest 的 `openURL` 调用
-  （`TweakLoader/UIKit+GuestHooks.m`），把它改写成
-  `livecontainer://open-web-page?url=...` 并弹确认框；某些版本/设置下
-  这个框被吞掉，表现就是「点了没反应」。
-- `url_launcher` 的 `launchUrl(..., externalApplication)` 因此返回 `false`。
-
-**本项目已做的修复**（`lib/utils/link_opener.dart`，零配置自动生效）：
-
-1. 先试外部浏览器（`externalApplication`）
-2. 失败依次降级 `externalNonBrowserApplication` → `platformDefault` → `inAppWebView`
-3. 仍失败 → **应用内网页**（`/webview`，完全不跨进程，容器里 100% 可用），并提示
-4. 极端情况 → 自动复制链接，可粘贴到 Safari
-
-每次尝试带 3 秒超时，不会卡住。所有外链入口（`launchURL` / `inAppWebview` /
-`handleWebview`）都走这条通道。
-
-**想要完全不弹浏览器**：设置 → 关于 → **「外部链接兼容模式」** 打开，
-之后所有外链一律用应用内网页。也可以把设置里的「使用外部浏览器」关掉
-（该项默认就是关的）。
-
-> 想让系统级 Safari 正常跳转，只能把 IPA 用 AltStore / Sideloadly
-> 以独立 App 安装，而不是放进 LiveContainer 当 guest 运行。
-
-## 赞助
-
-永久免费、无广告、非盈利，赞助不解锁任何特权。AlipayHK 收款码在
-「设置 → 关于 → 赞助开发者」里，图片源文件 `assets/images/alipayhk.png`。
-
-## 免责声明
-
-本项目仅供个人学习和测试使用，与哔哩哔哩官方无任何关联，未获其授权或认可。
-所用 API 均来自官方网站公开接口，**不提供任何破解内容，不解锁大会员画质或付费内容**。
-站内视频、封面、弹幕等版权归哔哩哔哩及原作者所有。
-使用第三方客户端登录账号存在风控可能，请自行评估。
-
-在此致敬 [PiliPlus](https://github.com/bggRGjQaUbCoE/PiliPlus) 原作者与
-[PiliNara](https://github.com/Starfallan/PiliNara) 作者的无私奉献。
+- **GPL-3.0**，完整署名见 [`NOTICE.md`](NOTICE.md)。
+- 基于 PiliNara / PiliPlus，与哔哩哔哩官方无任何关联，未获授权或认可。
+- 使用官方公开接口，**不提供任何破解内容、不解锁大会员画质或付费内容、
+  不提供任何绕过会员限制的工具或脚本**。高画质与付费内容按平台规则显示。
+- 本项目永久免费、无广告、非盈利；赞助不解锁任何特权。
+- 第三方客户端登录存在账号风控可能，建议使用备用账号。

@@ -1,6 +1,6 @@
 abstract final class Constants {
-  static const appName = 'SmoothBili · 哔哩滑滑';
-  static const sourceCodeUrl = 'https://github.com/wcvjk8tnz8-create/smoothbili-flutter';
+  static const appName = 'PiliPlay';
+  static const sourceCodeUrl = 'https://github.com/wcvjk8tnz8-create/PiliPlay';
   static const upstreamCodeUrl = 'https://github.com/Starfallan/PiliNara';
   static const rootUpstreamCodeUrl = 'https://github.com/bggRGjQaUbCoE/PiliPlus';
     

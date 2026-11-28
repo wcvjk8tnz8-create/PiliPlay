@@ -32,11 +32,24 @@ abstract final class ThemeUtils {
     bool isDark = false,
   }) {
     final fontWeight = Pref.appFontWeight;
-    final fontFamily = Pref.appFont;
+
+    // 双字体：拉丁字体放首位，中文字体放 glyph 级 fallback。
+    // Flutter 逐字符回退 —— 英文/数字命中首选字体，中文在首选字体缺字时
+    // 自动落到 cjk 字体，从而实现「中文一套、英文一套」的全局效果。
+    final latinFont = Pref.latinFontFamily;
+    final cjkFont = Pref.cjkFontFamily;
+    final String? fontFamily = latinFont ?? (cjkFont ?? Pref.appFont);
+    final List<String>? fontFamilyFallback = cjkFont == null
+        ? null
+        : (latinFont == null ? null : <String>[cjkFont]);
 
     TextTheme? textTheme;
     if (fontWeight != .normal) {
-      final textStyle = TextStyle(fontWeight: fontWeight);
+      final textStyle = TextStyle(
+        fontWeight: fontWeight,
+        fontFamily: fontFamily,
+        fontFamilyFallback: fontFamilyFallback,
+      );
       textTheme = TextTheme(
         displayLarge: textStyle,
         displayMedium: textStyle,
@@ -60,6 +73,7 @@ abstract final class ThemeUtils {
       useMaterial3: true,
       colorScheme: colorScheme,
       fontFamily: fontFamily,
+        fontFamilyFallback: fontFamilyFallback,
       textTheme: textTheme,
       appBarTheme: AppBarTheme(
         elevation: 0,
@@ -71,6 +85,7 @@ abstract final class ThemeUtils {
           fontSize: 16,
           fontWeight: fontWeight,
           fontFamily: fontFamily,
+        fontFamilyFallback: fontFamilyFallback,
           color: colorScheme.onSurface,
         ),
       ),
@@ -84,6 +99,7 @@ abstract final class ThemeUtils {
         backgroundColor: colorScheme.secondaryContainer,
         contentTextStyle: TextStyle(
           fontFamily: fontFamily,
+        fontFamilyFallback: fontFamilyFallback,
           fontWeight: fontWeight,
           color: colorScheme.onSecondaryContainer,
         ),
@@ -104,6 +120,7 @@ abstract final class ThemeUtils {
             letterSpacing: 0.1,
             fontWeight: FontWeight.w500,
             fontFamily: fontFamily,
+        fontFamilyFallback: fontFamilyFallback,
           ),
         ),
       ),
@@ -132,6 +149,7 @@ abstract final class ThemeUtils {
           fontSize: 18,
           fontWeight: fontWeight,
           fontFamily: fontFamily,
+        fontFamilyFallback: fontFamilyFallback,
           color: colorScheme.onSurface,
         ),
         backgroundColor: colorScheme.surface,
@@ -150,6 +168,7 @@ abstract final class ThemeUtils {
           fontSize: 14,
           color: Colors.white,
           fontFamily: fontFamily,
+        fontFamilyFallback: fontFamilyFallback,
           fontWeight: fontWeight,
         ),
         decoration: const BoxDecoration(
