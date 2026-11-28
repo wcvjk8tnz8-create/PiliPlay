@@ -204,6 +204,39 @@ Hive 结构与设置导入兼容层。二维码与登录流程保持上游 PiliN
 > 更正：先前一度加入了独立的 `ios-swiftui/` 原生工程并切换了 iOS 构建链，
 > 那不是本项目的方向，已移除；iOS 出包恢复为 `flutter build ios`。
 
+## 修复：视频有时黑屏、切小窗才显示画面
+
+这是自 PiliNara / media-kit fork 继承的首帧可见性竞态，不是解码或网络问题。
+
+**根因**：fork 的 `SimpleVideoState._visible` 只在 `initState` 读一次
+`player.state.width/height`，之后仅靠 `player.stream.size` 翻转，且翻转时
+只 `rect.notifyListeners()` 而不 `setState`。`size` 是普通广播流、不重放
+当前值：widget 挂载晚于 size 事件时（复用 Player、切清晰度、小窗恢复等
+时序）事件永久丢失 → build 一直返回空 `SizedBox` → 没有 `Texture` →
+原生端不触发 `VideoOutput.Resize` → `controller.rect` 一直为 null → 死锁式
+黑屏。切小窗会新建 `SimpleVideo` State 重新 `initState`，才读到有效尺寸，
+所以表现为「切到小窗才显示画面」。
+
+**修复**：`lib/plugin/pl_player/widgets/simple_video.dart` 是同名同 API 的
+本地修复版，三处引用（`view.dart` / `pip_mini_video_content.dart` /
+`gallery_viewer.dart`）只改了 import：
+
+- `_visible` 初值同时看 `state.width/height` 与 `state.videoParams`
+- 订阅 `stream.size` + `stream.videoParams`，任一变化都 `setState`
+- 首帧后 post-frame 复判 + 最多 4 次 350ms 保底重试
+- **关键**：有 textureId 且确认有视频输出时，即使 rect 还没到也渲染
+  `Texture`（父级约束 / 16:9 兜底尺寸），让原生端触发 Resize 回填 rect，
+  打破「没有 Texture 就没有 rect」的死锁
+- 保留 1×1 rect 时盖 fill 色的原行为
+
+> 未改动 `androidAttachSurfaceAfterVideoParameters`（保持上游值）。
+> fork 注释指出该值为 false 时首帧可能画成纯色，但 videoParams 到达后会
+> 重设 surface 尺寸并恢复，不是「持续黑屏到切小窗」的原因；动它反而有
+> 引入解码器 / vo 时序回归的风险。
+
+**明确未改动**：接口、WBI 签名、buvid、bili_ticket、dm_img、二维码、
+登录、凭据、数据层、播放器控制器。
+
 ## 主题色
 
 统一为 **粉色 `#FB7299`**：

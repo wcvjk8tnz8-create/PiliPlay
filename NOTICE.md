@@ -75,6 +75,16 @@
 14. 移除 `ios-swiftui/` 独立原生工程；`.github/workflows/ios.yml`
     恢复为 `flutter build ios` 出包流程。iOS 与 Android 均为 Flutter 前端。
 
+15. 新增 `lib/plugin/pl_player/widgets/simple_video.dart`
+    （media-kit fork `simple_video_texture.dart` 的本地修复版，同名同 API），
+    并修改 `lib/plugin/pl_player/view/view.dart`、
+    `lib/common/widgets/pip_mini_video_content.dart`、
+    `lib/common/widgets/image_viewer/gallery_viewer.dart` 的 import：
+    修复自 PiliNara 继承的视频首帧黑屏（`_visible` 只在 initState 读一次、
+    size 广播事件丢失导致「没有 Texture 就没有 rect」的死锁）。
+    **未改动接口、WBI、buvid、bili_ticket、dm_img、二维码、登录、数据层，
+    也未改动 Android surface attach 时序。**
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。
