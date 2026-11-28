@@ -1,5 +1,8 @@
 name: Android
 
+permissions:
+    contents: write
+
 on:
     pull_request:
         types:
@@ -113,15 +116,44 @@ jobs:
                   done
               shell: bash
 
+            # 用 gh CLI 而不是第三方 release action：
+            # softprops/action-gh-release 在本仓库会报
+            # "Resource not accessible by integration"，而 gh CLI 用同一枚
+            # GITHUB_TOKEN 在 iOS 工作流里已验证可正常创建 Release。
             - name: Release
               if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag != '' }}
-              uses: softprops/action-gh-release@v3
-              with:
-                  tag_name: ${{ github.event.inputs.tag }}
-                  name: ${{ github.event.inputs.tag }}
-                  target_commitish: ${{ github.sha }}
-                  files: |
-                      PiliPlay_android_*.apk
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  TAG: ${{ github.event.inputs.tag }}
+              run: |
+                  set -euo pipefail
+                  shopt -s nullglob
+                  APK=(PiliPlay_android_*.apk)
+                  if [ ${#APK[@]} -eq 0 ]; then
+                    echo "✗ 未找到 APK 产物"; exit 1
+                  fi
+                  NOTES=$(cat <<'EOF'
+                  ## PiliPlay Android · Flutter
+
+                  Android 端继续使用 Flutter 代码库（PiliNara / PiliPlus 分支），
+                  主题色统一为粉色 `#FB7299`。iOS 端已改为原生 SwiftUI，
+                  见 `ios-v*` Release。
+
+                  三个 ABI：arm64-v8a / armeabi-v7a / x86_64。
+                  未签名 debug 密钥或 release 密钥取决于是否配置了签名 secrets；
+                  直接安装需允许「未知来源」。
+
+                  永久免费、无广告、非盈利；GPL-3.0，详见 `NOTICE.md`。
+                  EOF
+                  )
+                  if gh release view "$TAG" >/dev/null 2>&1; then
+                    gh release upload "$TAG" "${APK[@]}" --clobber
+                  else
+                    gh release create "$TAG" "${APK[@]}" \
+                      --title "PiliPlay Android $TAG (Flutter)" --notes "$NOTES"
+                  fi
+                  echo "✓ 已发布 $TAG (${#APK[@]} 个 APK)"
+              shell: bash
 
             - name: 上传
               uses: actions/upload-artifact@v7
