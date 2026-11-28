@@ -120,8 +120,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          V="$version"
           TAG="${GITHUB_REF##*/}"
-          [[ "$TAG" == ios-v* ]] || TAG="ios-v${GITHUB_RUN_NUMBER}"
+          # dispatch 时用 pubspec 版本号派生语义化 tag（2.2.0+6238 → ios-v2.2.0）
+          [[ "$TAG" == ios-v* ]] || TAG="ios-v${V%%+*}"
           IPA="$IPA"
           NOTES=$(cat <<EOF
           ## SmoothBili · 哔哩滑滑 iOS
@@ -155,6 +157,7 @@ jobs:
           python3 scripts/make_altstore_source.py \
             --repo "$GITHUB_REPOSITORY" --tag "$TAG" \
             --ipa-name "$IPA_NAME" --size "$IPA_SIZE" \
+            --app-version "$version" \
             --output smoothbili-source.json
           gh release upload "$TAG" smoothbili-source.json --clobber
 
