@@ -44,7 +44,7 @@ jobs:
         continue-on-error: true
 
       - name: Rename DMG
-        run: mv PiliNara*.dmg PiliPlay_macos_${{ env.version }}.dmg
+        run: mv PiliPlay*.dmg PiliPlay_macos_${{ env.version }}.dmg
 
       - name: Release
         if: ${{ github.event.inputs.tag != '' }}
