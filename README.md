@@ -59,6 +59,44 @@ Release 里提供 **`SmoothBili_ios_*.ipa`**，为**未签名**构建（约 25 M
 > 只安装自己构建或从本仓库 Release 下载的 IPA。来路不明的修改版可能窃取账号信息。
 > 建议用**备用 Apple ID** 签名，登录 B 站时也建议使用备用账号。
 
+## 在 LiveContainer 里用：为什么跳不了浏览器
+
+**现象**：点「项目源码」「问题反馈」「赞助」等外链没反应，或提示 `Could not launch ...`。
+但系统里正常安装的 App 都能跳。
+
+**原因**（不是本项目的 bug，是容器的架构限制）：
+
+```
+普通 App ：系统 → 你的 App（独立进程，自己的 Info.plist 被系统识别）
+容器环境 ：系统 → LiveContainer 宿主 → 加载 guest IPA（同一个进程）
+```
+
+- 系统只认**宿主**的 `Info.plist`。guest IPA 里写的
+  `LSApplicationQueriesSchemes` / `CFBundleURLTypes` / Associated Domains
+  全部不作数，`UIApplication.shared` 也是宿主的。
+- LiveContainer 还会注入 hook 拦截 guest 的 `openURL` 调用
+  （`TweakLoader/UIKit+GuestHooks.m`），把它改写成
+  `livecontainer://open-web-page?url=...` 并弹确认框；某些版本/设置下
+  这个框被吞掉，表现就是「点了没反应」。
+- `url_launcher` 的 `launchUrl(..., externalApplication)` 因此返回 `false`。
+
+**本项目已做的修复**（`lib/utils/link_opener.dart`，零配置自动生效）：
+
+1. 先试外部浏览器（`externalApplication`）
+2. 失败依次降级 `externalNonBrowserApplication` → `platformDefault` → `inAppWebView`
+3. 仍失败 → **应用内网页**（`/webview`，完全不跨进程，容器里 100% 可用），并提示
+4. 极端情况 → 自动复制链接，可粘贴到 Safari
+
+每次尝试带 3 秒超时，不会卡住。所有外链入口（`launchURL` / `inAppWebview` /
+`handleWebview`）都走这条通道。
+
+**想要完全不弹浏览器**：设置 → 关于 → **「外部链接兼容模式」** 打开，
+之后所有外链一律用应用内网页。也可以把设置里的「使用外部浏览器」关掉
+（该项默认就是关的）。
+
+> 想让系统级 Safari 正常跳转，只能把 IPA 用 AltStore / Sideloadly
+> 以独立 App 安装，而不是放进 LiveContainer 当 guest 运行。
+
 ## 赞助
 
 永久免费、无广告、非盈利，赞助不解锁任何特权。AlipayHK 收款码在

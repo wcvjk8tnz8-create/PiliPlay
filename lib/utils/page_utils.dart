@@ -27,6 +27,7 @@ import 'package:PiliPlus/utils/extension/string_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/global_data.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
+import 'package:PiliPlus/utils/link_opener.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/reply_scheme_helper.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -428,7 +429,7 @@ abstract final class PageUtils {
     bool off = false,
   }) {
     if (Pref.openInBrowser) {
-      launchURL(url);
+      LinkOpener.open(url);
     } else {
       Get.offOrToNamed(
         '/webview',
@@ -439,19 +440,12 @@ abstract final class PageUtils {
     }
   }
 
+  /// 外部链接统一入口。保留原签名，内部委托给 [LinkOpener]，
+  /// 以便在 LiveContainer 等容器环境里自动降级到应用内网页。
   static Future<void> launchURL(
     String url, {
     LaunchMode mode = LaunchMode.externalApplication,
-  }) async {
-    try {
-      final uri = Uri.parse(url);
-      if (!await launchUrl(uri, mode: mode)) {
-        SmartDialog.showToast('Could not launch $url');
-      }
-    } catch (e) {
-      SmartDialog.showToast(e.toString());
-    }
-  }
+  }) => LinkOpener.open(url, mode: mode);
 
   static Future<void> handleWebview(
     String url, {
@@ -460,7 +454,7 @@ abstract final class PageUtils {
   }) async {
     if (!inApp && Pref.openInBrowser) {
       if (!await PiliScheme.routePushFromUrl(url, selfHandle: true)) {
-        launchURL(url);
+        LinkOpener.open(url);
       }
     } else {
       PiliScheme.routePushFromUrl(url, parameters: parameters);

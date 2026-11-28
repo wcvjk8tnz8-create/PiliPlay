@@ -760,6 +760,10 @@ abstract final class Pref {
   static bool get openInBrowser =>
       _setting.get(SettingBoxKey.openInBrowser, defaultValue: false);
 
+  /// 容器兼容：外部链接一律用应用内网页（LiveContainer / SideStore 适用）
+  static bool get forceInAppLinks =>
+      _setting.get(SettingBoxKey.forceInAppLinks, defaultValue: false);
+
   static bool get savedRcmdTip =>
       _setting.get(SettingBoxKey.savedRcmdTip, defaultValue: true);
 

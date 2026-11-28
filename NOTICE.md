@@ -28,6 +28,14 @@
 `pubspec.yaml` 中的 Dart 包名 `PiliPlus`（1446 个 Dart 文件依赖此包名，
 改动会导致编译失败；它只是内部包名，用户界面不可见）。
 
+7. 替换 `ios/Runner/Assets.xcassets/LaunchImage.imageset/` 全部 6 张启动屏图
+   （浅色/深色 × 1x/2x/3x），并提供透明底 logo 素材；
+   `assets/images/logo/logo*.png` 同步改为透明底。
+8. 新增 `lib/utils/link_opener.dart`，并修改 `lib/utils/page_utils.dart`、
+   `lib/utils/storage_key.dart`、`lib/utils/storage_pref.dart`、
+   `lib/pages/about/view.dart`、`ios/Runner/Info.plist`，用于兼容
+   LiveContainer 等容器环境下的外部链接跳转（详见 README）。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 文件完整保留。

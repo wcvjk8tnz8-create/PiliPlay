@@ -21,6 +21,7 @@ import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
+import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/update.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -43,6 +44,11 @@ class _AboutPageState extends State<AboutPage> {
   RxString cacheSize = ''.obs;
 
   late int _pressCount = 0;
+
+  // 容器环境（LiveContainer 等）下外部浏览器不可用时的一键兼容开关
+  late bool _forceInAppLinks =
+      GStorage.setting.get(SettingBoxKey.forceInAppLinks,
+          defaultValue: false) as bool;
 
   @override
   void initState() {
@@ -220,6 +226,30 @@ Commit Hash: ${BuildConfig.commitHash}''',
               title: const Text('打开受支持的链接'),
               trailing: Icon(Icons.arrow_forward, size: 16, color: outline),
             ),
+          ListTile(
+            onTap: () {
+              final v = !_forceInAppLinks;
+              GStorage.setting.put(SettingBoxKey.forceInAppLinks, v);
+              setState(() => _forceInAppLinks = v);
+              SmartDialog.showToast(
+                v ? '已开启：外部链接一律用应用内网页' : '已关闭兼容模式',
+              );
+            },
+            leading: const Icon(Icons.language_outlined),
+            title: const Text('外部链接兼容模式'),
+            subtitle: Text(
+              'LiveContainer / 容器环境点此切换 · 当前${_forceInAppLinks ? "开启" : "关闭"}\n'
+              '开启后所有外链直接在应用内打开，不再跳浏览器',
+              style: subTitleStyle,
+            ),
+            trailing: Icon(
+              _forceInAppLinks
+                  ? Icons.check_circle_outline
+                  : Icons.radio_button_unchecked,
+              size: 20,
+              color: _forceInAppLinks ? theme.colorScheme.primary : outline,
+            ),
+          ),
           ListTile(
             onTap: () =>
                 PageUtils.launchURL('${Constants.sourceCodeUrl}/issues'),
