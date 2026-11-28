@@ -81,3 +81,20 @@
 付费内容，不提供任何绕过会员限制、鉴权或计费的工具与脚本**。
 站内视频、封面、弹幕等版权归哔哩哔哩及原作者所有。
 本项目永久免费、无广告、非盈利，赞助不解锁任何特权。
+
+
+## 双前端改造（0.1.0）
+
+13. 新增 `ios-swiftui/`：原生 SwiftUI iOS 前端，迁自本仓库维护者此前
+    公开的 Swift 客户端（25 个 Swift 文件，其中 17 个 SwiftUI、
+    3 个 UIKit 桥接用于 AVPlayer / 弹幕图层），按 PiliPlay 品牌与
+    `#FB7299` 粉色主题改写。**iOS 交付不再由 Flutter 构建**。
+14. `.github/workflows/ios.yml` 改为 xcodegen + xcodebuild 的 SwiftUI
+    出包流程；`android.yml` 保持 Flutter 不变。Flutter 的 `ios/`
+    Runner 代码保留但不产出 iOS Release。
+15. 主题色统一 `#FB7299`：Flutter 调色板 / 默认值 / 出厂预设、
+    SwiftUI `AccentColor.colorset` 与 `Theme.pink`、Android 启动色、
+    Web 端 `--brand` / `--brand-2`。
+16. `scripts/bump.py` 与 `VERSIONING.md` 增加 SwiftUI 工程版本同步。
+
+SwiftUI 前端基于原 Swift 客户端，同样遵守 GPL-3.0 并保留其署名。

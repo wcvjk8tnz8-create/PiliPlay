@@ -177,3 +177,35 @@ python3 scripts/bump.py huge     # 超大改动 → 0.1.0
 ```
 
 两个仓库共用同一版本号，`VERSION` 是唯一真源。
+
+---
+
+## 双前端架构（0.1.0 起）
+
+| 平台 | 前端 | 目录 | 工作流 |
+|---|---|---|---|
+| **iOS** | **原生 SwiftUI** | [`ios-swiftui/`](ios-swiftui/) | `ios.yml` |
+| **Android / 桌面** | **Flutter**（PiliNara / PiliPlus 分支） | `lib/` | `android.yml` 等 |
+
+iOS 交付已换成 SwiftUI 原生工程，不再由 Flutter 构建；Android 保持 Flutter 一行未动。
+Flutter 的 `ios/` Runner 代码保留在仓库里，但不再产出 iOS Release。
+
+**已知差异（如实说明）**：SwiftUI 版覆盖首页 / 搜索 / 排行 / 视频详情 /
+播放与 Canvas 弹幕 / 评论 / 三连 / 登录 / 个人中心 / 设置 / 赞助；
+动态、直播、番剧、私信、离线缓存、双语字幕、WebDAV 等仍在 Flutter 版。
+两端本地设置与登录态**不共享**（SwiftUI 用 UserDefaults + Keychain，
+Flutter 用 Hive）；Flutter 侧的 PiliNara ⇄ PiliPlus 设置兼容层不受影响。
+
+## 主题色
+
+统一为 **粉色 `#FB7299`**：
+
+- Flutter：`colorThemeTypes[1]`，`Pref.customColor` 默认值与出厂预设均为 `1`
+- SwiftUI：`AccentColor.colorset` 浅/深两套 + `Theme.pink`
+- Android 启动窗口背景、Web 端 `--brand` / `--brand-2` 同步
+
+## 不提供的能力
+
+破解 / 绕过大会员画质、付费内容、鉴权或计费的脚本与实现，一律不提供。
+项目永久免费、无广告、非盈利。
+

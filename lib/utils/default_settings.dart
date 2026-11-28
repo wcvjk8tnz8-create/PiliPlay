@@ -39,7 +39,7 @@ abstract final class DefaultSettings {
   "continuePlayInBackground": true,
   "customAppFont": {},
   "customAppFontNames": {},
-  "customColor": 18,
+  "customColor": 1,
   "danmakuBlockType": [],
   "danmakuDuration": 12.0,
   "danmakuFixedV": false,
