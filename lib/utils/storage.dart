@@ -16,6 +16,7 @@ import 'package:PiliPlus/utils/utils.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:path/path.dart' as path;
 import 'package:PiliPlus/utils/default_settings.dart';
+import 'package:PiliPlus/utils/compat/settings_compat.dart';
 
 abstract final class GStorage {
   static late final Box<UserInfoData> userInfo;
@@ -121,17 +122,39 @@ abstract final class GStorage {
   static Future<void> importAllSettings(String data) =>
       importAllJsonSettings(jsonDecode(data));
 
+  /// 导出为 PiliPlus 能直接导入的格式（剔除 PiliNara 专有键）。
+  static String exportAllSettingsForPiliPlus() {
+    final raw = jsonDecode(exportAllSettings()) as Map<String, dynamic>;
+    return Utils.jsonEncoder.convert(SettingsCompat.toPiliPlus(raw));
+  }
+
+  /// 返回最近一次导入来源描述（给 UI 提示用）。
+  static String lastImportOrigin = '';
+
   static Future<List<void>> importAllJsonSettings(
     Map<String, dynamic> map,
   ) {
+    // PiliNara / PiliPlus / 扁平格式统一归一
+    final normalized = SettingsCompat.normalize(map);
+    lastImportOrigin = SettingsCompat.describe(
+      normalized['_origin'] as String? ?? 'flat',
+    );
+    final settingMap =
+        Map<String, dynamic>.from(normalized[SettingsCompat.settingBox] as Map);
+    settingMap.removeWhere((key, _) => key.toString().startsWith('_'));
+    final videoMap =
+        Map<String, dynamic>.from(normalized[SettingsCompat.videoBox] as Map);
+
     final futures = <Future<void>>[
-      setting.clear().then((_) => setting.putAll(map[setting.name])),
-      video.clear().then((_) => video.putAll(map[video.name])),
+      setting.clear().then((_) => setting.putAll(settingMap)),
+      video.clear().then((_) => video.putAll(videoMap)),
     ];
 
     // 导入 localCache 数据（如果存在）
-    if (map.containsKey(localCache.name)) {
-      final localCacheMap = map[localCache.name] as Map<String, dynamic>;
+    if (normalized.containsKey(SettingsCompat.localCacheBox)) {
+      final localCacheMap = Map<String, dynamic>.from(
+        normalized[SettingsCompat.localCacheBox] as Map,
+      );
       for (final entry in localCacheMap.entries) {
         if (!exportableLocalCacheKeys.contains(entry.key)) {
           continue;

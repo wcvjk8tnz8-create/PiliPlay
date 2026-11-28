@@ -38,15 +38,20 @@ class LinkCardPage extends StatelessWidget {
       try {
         if (await launchUrl(uri, mode: mode)
             .timeout(const Duration(seconds: 3), onTimeout: () => false)) {
-          SmartDialog.showToast('已交给系统处理');
+          SmartDialog.showToast(
+            '已发出请求；若又回到应用内，说明被 LiveContainer 宿主接管',
+          );
           return;
         }
       } catch (_) {}
     }
-    SmartDialog.showToast('系统仍未接管，可复制后粘贴到 Safari');
+    SmartDialog.showToast('系统未接管（容器里常见），建议复制或交给宿主');
   }
 
-  /// LiveContainer 官方通道：宿主会收到 livecontainer://open-web-page 并弹确认框。
+  /// LiveContainer 官方通道：宿主收到 open-web-page 后**会弹确认框**，
+  /// 只有在框里选「Safari / LiveContainer UI」才会真正离开本 App。
+  /// 若宿主开了 LCOpenWebPageWithoutAsking 且默认选了「当前 guest app」，
+  /// 就会又回到应用内 —— 这不是本 App 能改的，是宿主设置。
   Future<void> _tryLiveContainer() async {
     final encoded = Uri.encodeComponent(base64.encode(utf8.encode(url)));
     final uri = Uri.parse('livecontainer://open-web-page?url=$encoded');
@@ -126,17 +131,45 @@ class LinkCardPage extends StatelessWidget {
                 fontSize: 13, color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 18),
-          _btn('复制链接', Icons.copy_all_outlined, _copy),
-          _btn('用系统浏览器打开', Icons.open_in_browser, _trySystem),
-          _btn('交给 LiveContainer 打开', Icons.launch, _tryLiveContainer),
+          _btn('复制链接（最可靠）', Icons.copy_all_outlined, _copy),
+          _btn('交给 LiveContainer · 弹框里选 Safari',
+              Icons.open_in_new, _tryLiveContainer),
+          _btn('尝试系统浏览器（容器里通常被接管）',
+              Icons.open_in_browser, _trySystem),
           _btn('用应用内网页打开', Icons.web, _tryInAppWebView),
           const SizedBox(height: 18),
-          Text(
-            '说明：在 LiveContainer 里，guest app 与宿主共用进程，'
-            '系统只识别宿主的 Info.plist，url_launcher 常被宿主 hook 拦截。'
-            '以独立 App 方式（AltStore / Sideloadly）安装时，第一条即可正常跳转 Safari。',
-            style: TextStyle(
-                fontSize: 12, color: theme.colorScheme.onSurfaceVariant),
+          Card(
+            color: theme.colorScheme.errorContainer.withValues(alpha: 0.35),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '为什么「系统浏览器」又回到应用内？',
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: theme.colorScheme.onErrorContainer),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'guest app 与宿主共用同一进程，系统只认宿主的 Info.plist；'
+                    'LiveContainer 会注入 hook 把 guest 的 openURL 改写成 '
+                    'livecontainer://open-web-page 并弹确认框。若框里默认选中'
+                    '「在当前 guest app 打开」（或宿主开了 '
+                    'LCOpenWebPageWithoutAsking），链接就会重新回到本 App 的网页里。\n\n'
+                    '这是宿主行为，代码无法强制改成 Safari。可行做法：\n'
+                    '① 在上面第二条弹出的宿主确认框里选 Safari / LiveContainer UI；\n'
+                    '② 用第一条复制链接，自己粘到 Safari；\n'
+                    '③ 把 IPA 用 AltStore / Sideloadly 装成独立 App，'
+                    '「尝试系统浏览器」才会真正生效。',
+                    style: TextStyle(
+                        fontSize: 12,
+                        color: theme.colorScheme.onErrorContainer),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),

@@ -98,3 +98,69 @@ Release 提供 **`PiliPlay_ios_*.ipa`**（未签名，约 25 MB）：
   不提供任何绕过会员限制的工具或脚本**。高画质与付费内容按平台规则显示。
 - 本项目永久免费、无广告、非盈利；赞助不解锁任何特权。
 - 第三方客户端登录存在账号风控可能，建议使用备用账号。
+
+---
+
+## 数据兼容（PiliNara ⇄ PiliPlus ⇄ PiliPlay）
+
+**底层没有推倒重建**，这是刻意的：项目 1400+ 个 Dart 文件依赖现有
+Hive / GetX 结构，重建会让全量编译失败。改在**导入/导出边界**做兼容层
+`lib/utils/compat/settings_compat.dart`，效果一样但零风险：
+
+| 能力 | 说明 |
+|---|---|
+| 导入自动识别 | PiliNara / PiliPlay 三段格式、PiliPlus 旧格式、早期扁平格式 |
+| 键别名 | `fontWeight` → 自动补 `appFontWeightV2`（旧键保留，弹幕字重仍复用） |
+| 脏数据容错 | 类型不符的键直接丢弃，交由出厂推荐设置补齐，不会导入后崩溃 |
+| 双格式导出 | 关于页「导出设置（PiliPlus 兼容）」会剔除 PiliNara 专有键 |
+| 登录信息 | 结构两边一致，保持原样 |
+| **二维码模块** | **按要求完全不动** |
+
+三个项目的 Hive box 名（`setting` / `video` / `localCache`）本就相同，
+所以互导不需要迁移数据库，只需处理键差异。
+
+## 安卓
+
+`.github/workflows/android.yml` 原生支持，`flutter build apk --release --split-per-abi`
+产出 `PiliPlay_android_<版本>_<abi>.apk`（arm64-v8a / armeabi-v7a / x86_64）。
+应用内本来就有下载功能（分P批量、断点续传、字幕与弹幕一起存）。
+
+另附 `scripts/piliplay_download.py` 给桌面端批量用：
+
+```bash
+export PILIPLAY_SESSDATA='你自己的 SESSDATA'
+python3 scripts/piliplay_download.py BV1xx411c7mD --list-quality
+python3 scripts/piliplay_download.py BV1xx411c7mD -q 64 -o ./out
+```
+
+**边界**：只用你自己的登录态调公开播放接口，接口按账号权限返回什么清晰度
+就下什么；不伪造会员身份、不篡改 vip 参数、不绕过鉴权或计费，
+**不提供任何解锁大会员画质的能力**。
+
+## 「系统浏览器」还是跳回应用内 —— 真相
+
+这不是代码 bug，是 LiveContainer 的宿主行为，代码侧无法强制改成 Safari：
+
+```
+guest 调 openURL
+  → 被宿主 hook 改写为 livecontainer://open-web-page?url=...
+  → 宿主弹确认框
+  → 默认选中「在当前 guest app 打开」/ 或开了
+    LCOpenWebPageWithoutAsking 且默认当前 guest
+  → 链接重新回到本 App 的网页里
+```
+
+链接卡片页已把这个流程和三种可行做法写进 UI，并把按钮重排为：
+**复制（最可靠）→ 交给 LiveContainer（弹框里选 Safari）→ 尝试系统浏览器
+（标了「通常被接管」）→ 应用内网页**。想让「系统浏览器」真正生效，
+只能把 IPA 用 AltStore / Sideloadly 装成独立 App。
+
+## 明确不提供的能力
+
+- 破解 / 绕过大会员画质、付费内容、鉴权或计费的脚本与思路
+- 伪造会员身份、篡改接口参数以越权取流
+- 时光机（按历史日期回看）、对话式 Agent 搜索：需额外接口与整套新页面
+- 在 LiveContainer 里强制系统 Safari 弹出：受宿主限制
+
+项目永久免费、无广告、非盈利；GPL-3.0，署名见 `NOTICE.md`。
+

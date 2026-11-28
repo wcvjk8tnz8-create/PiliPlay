@@ -59,7 +59,7 @@ abstract final class LinkOpener {
 
     // 兼容模式（出厂默认开启）：不折腾系统跳转，直接给可见的链接卡片
     if (Pref.forceInAppLinks) {
-      if (_showCard(link, '已开启「外部链接兼容模式」，所有外链先在此页处理')) {
+      if (_showCard(link, '已开启兼容模式：容器里系统跳转会被宿主接管，请在此页选择方式')) {
         return;
       }
     } else {

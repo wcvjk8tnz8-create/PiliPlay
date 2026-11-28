@@ -350,6 +350,45 @@ Commit Hash: ${BuildConfig.commitHash}''',
             ),
           ),
           ListTile(
+            title: const Text('导出设置（PiliPlus 兼容）'),
+            dense: false,
+            leading: const Icon(Icons.swap_horiz_outlined),
+            subtitle: Text(
+              '剔除 PiliNara 专有键，可直接导入原版 PiliPlus',
+              style: subTitleStyle,
+            ),
+            onTap: () => showImportExportDialog<Map<String, dynamic>>(
+              context,
+              title: '设置 · PiliPlus 兼容',
+              localFileName: () => 'setting_piliplus_${DeviceUtils.platformName}',
+              onExport: GStorage.exportAllSettingsForPiliPlus,
+              onImport: GStorage.importAllJsonSettings,
+            ),
+          ),
+          ListTile(
+            title: const Text('数据兼容说明'),
+            leading: const Icon(Icons.hub_outlined),
+            subtitle: Text(
+              'PiliPlay ⇄ PiliNara ⇄ PiliPlus 设置互认 · 二维码模块保持原样',
+              style: subTitleStyle,
+            ),
+            onTap: () => showConfirmDialog(
+              context: context,
+              title: const Text('数据兼容'),
+              content: const Text(
+                'Hive 数据层保持原样（未重建），在导入/导出边界做兼容：\n\n'
+                '· 导入自动识别 PiliNara / PiliPlus / 早期扁平格式\n'
+                '· 自动补键别名、剔除类型不符的脏数据\n'
+                '· 缺失项由出厂推荐设置补齐\n'
+                '· 导出可选「PiliPlus 兼容」格式\n'
+                '· 登录信息与二维码模块不做改动\n\n'
+                '不重建底层是刻意的：整个项目 1400+ 个 Dart 文件依赖现有 '
+                'Hive / GetX 结构，推倒重写会导致全量编译失败。',
+              ),
+              onConfirm: () {},
+            ),
+          ),
+          ListTile(
             title: const Text('导入/导出所有数据'),
             dense: false,
             leading: const Icon(Icons.archive_outlined),

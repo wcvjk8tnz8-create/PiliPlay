@@ -52,6 +52,19 @@
 | `lib/http/api.dart` 的上游 releases URL | 用于检查 PiliNara 上游更新 |
 | `CHANGELOG.md` 的历史条目 | 上游变更记录，不应改写 |
 
+9. 新增 `lib/utils/compat/settings_compat.dart`，并修改
+   `lib/utils/storage.dart` 与 `lib/pages/about/view.dart`，实现
+   PiliNara / PiliPlus / 扁平三种设置格式的导入归一与双格式导出。
+   **底层数据层（Hive / GetX）保持原样，未重建**；二维码与登录模块
+   按要求完全不做改动。
+10. 新增 `scripts/piliplay_download.py`：桌面端下载辅助，仅用用户自己的
+   登录态调公开播放接口、按账号权限取流。明确不伪造会员身份、
+   不绕过鉴权或计费、不解锁大会员专属画质。
+11. 修改 `lib/pages/link_card/view.dart` / `lib/utils/link_opener.dart`，
+   把 LiveContainer 宿主接管 openURL 导致「系统浏览器跳回应用内」的
+   原理与三种可行做法写进 UI，并重排打开通道。
+12. Android 工作流产物名统一为 `PiliPlay_android_*`（显示名同步）。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。
