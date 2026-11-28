@@ -87,7 +87,7 @@ Release 提供 **`PiliPlay_ios_*.ipa`**（未签名，约 25 MB）：
 2. iOS 16+ 开启「开发者模式」，在「VPN 与设备管理」信任证书
 3. 免费签名 7 天有效；把 `piliplay-source.json` 加为 AltStore/SideStore 源可订阅更新
 
-> Bundle ID 为 `com.piliplay.app`。从旧版 SmoothBili 升级会被视为新 App，
+> Bundle ID 为 `com.piliplay.app`。从旧版本升级会被视为新 App，
 > 登录与设置需重新导入 —— 但新装已带推荐设置，通常不必导入。
 
 ## 许可与声明
