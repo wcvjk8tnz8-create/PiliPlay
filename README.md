@@ -182,29 +182,35 @@ python3 scripts/bump.py huge     # 超大改动 → 0.1.0
 
 > **注意**：`smoothbili` Web 仓库已废弃归档，本项目是唯一活跃仓库。
 
-## 双前端架构（0.1.0 起）
+## iOS 视觉风格（仍是同一套 Flutter）
 
-| 平台 | 前端 | 目录 | 工作流 |
-|---|---|---|---|
-| **iOS** | **原生 SwiftUI** | [`ios-swiftui/`](ios-swiftui/) | `ios.yml` |
-| **Android / 桌面** | **Flutter**（PiliNara / PiliPlus 分支） | `lib/` | `android.yml` 等 |
+**iOS 和 Android 共用一份 Flutter 代码库**，没有第二个原生前端。
+区别只在**视图层的 ThemeData**：
 
-iOS 交付已换成 SwiftUI 原生工程，不再由 Flutter 构建；Android 保持 Flutter 一行未动。
-Flutter 的 `ios/` Runner 代码保留在仓库里，但不再产出 iOS Release。
+| 平台 | 观感 |
+|---|---|
+| iOS | SwiftUI 风格（磨砂导航栏、连续圆角分组、无墨水波纹、胶囊按钮、细分隔线） |
+| Android | 保持原有 Material / Flutter 观感 |
 
-**已知差异（如实说明）**：SwiftUI 版覆盖首页 / 搜索 / 排行 / 视频详情 /
-播放与 Canvas 弹幕 / 评论 / 三连 / 登录 / 个人中心 / 设置 / 赞助；
-动态、直播、番剧、私信、离线缓存、双语字幕、WebDAV 等仍在 Flutter 版。
-两端本地设置与登录态**不共享**（SwiftUI 用 UserDefaults + Keychain，
-Flutter 用 Hive）；Flutter 侧的 PiliNara ⇄ PiliPlus 设置兼容层不受影响。
+实现位于 `lib/common/style/swiftui_style.dart`（ThemeData 二次整形）与
+`lib/common/widgets/swiftui/sections.dart`（可选的大标题 / 分组 / 行组件），
+由 `ThemeUtils.getThemeData` 在返回前调用。`关于 → SwiftUI 风格界面` 可手动切换，
+默认 iOS 开启、Android 关闭。
+
+**明确未改动**：`lib/http/`、WBI 签名、buvid 激活、bili_ticket、dm_img、
+`lib/pages/login/` 与二维码、`lib/utils/accounts*`、播放器 / 弹幕数据层、
+Hive 结构与设置导入兼容层。二维码与登录流程保持上游 PiliNara / PiliPlus 原样。
+
+> 更正：先前一度加入了独立的 `ios-swiftui/` 原生工程并切换了 iOS 构建链，
+> 那不是本项目的方向，已移除；iOS 出包恢复为 `flutter build ios`。
 
 ## 主题色
 
 统一为 **粉色 `#FB7299`**：
 
 - Flutter：`colorThemeTypes[1]`，`Pref.customColor` 默认值与出厂预设均为 `1`
-- SwiftUI：`AccentColor.colorset` 浅/深两套 + `Theme.pink`
-- Android 启动窗口背景、Web 端 `--brand` / `--brand-2` 同步
+- iOS：同一套 Flutter 主题下 `SwiftUIStyle` 沿用品牌粉强调色
+- Android：图标前景 `#FFFB7299`，应用内保持原有 Material 观感
 
 ## 不提供的能力
 

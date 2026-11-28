@@ -1273,6 +1273,13 @@ abstract final class Pref {
   static int get customColor =>
       _setting.get(SettingBoxKey.customColor, defaultValue: 1);
 
+  /// SwiftUI 观感：默认 iOS 开、Android 关；用户可在「关于」里手动覆盖。
+  /// 用普通字符串键，避免改动 SettingBoxKey 枚举与设置导入兼容层。
+  static bool get swiftUIStyle {
+    final value = _setting.get('swiftUIStyle');
+    return value is bool ? value : Platform.isIOS;
+  }
+
   static bool get dynamicColor =>
       !Platform.isIOS &&
       _setting.get(SettingBoxKey.dynamicColor, defaultValue: true);

@@ -65,6 +65,16 @@
    原理与三种可行做法写进 UI，并重排打开通道。
 12. Android 工作流产物名统一为 `PiliPlay_android_*`（显示名同步）。
 
+13. 新增 `lib/common/style/swiftui_style.dart` 与
+    `lib/common/widgets/swiftui/sections.dart`，修改
+    `lib/utils/theme_utils.dart`、`lib/utils/storage_pref.dart`、
+    `lib/pages/about/view.dart`：在 **同一套 Flutter 代码库**内提供
+    SwiftUI 观感的 ThemeData 适配与手动开关（默认 iOS 开 / Android 关）。
+    **本轮不改动任何接口、WBI 签名、buvid / bili_ticket / dm_img、
+    二维码、登录模块、凭据存储、Hive 结构与设置导入兼容层。**
+14. 移除 `ios-swiftui/` 独立原生工程；`.github/workflows/ios.yml`
+    恢复为 `flutter build ios` 出包流程。iOS 与 Android 均为 Flutter 前端。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。

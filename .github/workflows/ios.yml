@@ -1,14 +1,13 @@
-name: PiliPlay · iOS (SwiftUI)
+name: PiliPlay · iOS
 
-# iOS 交付前端 = 原生 SwiftUI（ios-swiftui/），不依赖 Flutter。
-# Android / 桌面仍由 Flutter 代码库构建（见 android.yml）。
-# 公开仓库 macOS runner 免费，无需 Apple Developer 账号。
+# 基于 PiliNara 的 iOS 出包流程，产出未签名 IPA。
+# 公开仓库用 macOS runner 免费；无需 Apple Developer 账号。
 
 on:
   workflow_dispatch:
     inputs:
       create_release:
-        description: "同时创建 Release 与 AltStore / SideStore 源"
+        description: "同时创建 GitHub Release 与 AltStore 源"
         type: boolean
         default: true
   push:
@@ -21,167 +20,90 @@ concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  SCHEME: PiliPlay
-  PROJECT: ios-swiftui/PiliPlay.xcodeproj
-  ARCHIVE: build/PiliPlay.xcarchive
-
 jobs:
-  verify:
-    name: 算法自检与静态检查
-    runs-on: macos-15
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - name: 环境信息
-        run: swift --version && xcodebuild -version
-      - name: WBI / MD5 算法自检
-        id: algtests
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          mkdir -p "$GITHUB_WORKSPACE/build"
-          cd ios-swiftui
-          { swiftc -O -o /tmp/piliplay-algtests \
-              PiliPlay/Core/MD5.swift \
-              PiliPlay/Core/WBI.swift \
-              tests/AlgorithmTests.swift \
-            && /tmp/piliplay-algtests; } \
-            2>&1 | tee "$GITHUB_WORKSPACE/build/algtests.log"
-
-      - name: 算法自检失败上报
-        if: steps.algtests.outcome == 'failure'
-        run: |
-          python3 - <<'PY'
-          import re
-          try:
-              lines = open('build/algtests.log', encoding='utf-8', errors='replace').read().splitlines()
-          except OSError:
-              lines = ['(算法自检日志缺失)']
-          keys = ['error:', 'error', '✗', '失败', 'Fatal', 'undefined', 'not found',
-                  'expected', 'Actual', 'warning:']
-          hits = [l for l in lines if any(k in l for k in keys)]
-          if not hits:
-              hits = lines[-60:]
-          for l in hits[-60:]:
-              print('::error::' + l.replace('\r', '')[:400])
-          PY
-          exit 1
-      - name: Swift 源码静态检查
-        run: python3 ios-swiftui/scripts/static_check.py
-      - name: 配置语法校验
-        run: |
-          set -euo pipefail
-          plutil -lint ios-swiftui/PiliPlay/Info.plist
-          python3 - <<'PY'
-          import glob, json, plistlib
-          for f in glob.glob("ios-swiftui/PiliPlay/Resources/**/Contents.json", recursive=True):
-              json.load(open(f))
-              print("  OK json", f)
-          with open("ios-swiftui/PiliPlay/Info.plist", "rb") as fh:
-              d = plistlib.load(fh)
-          print("  OK plist", d["CFBundleIdentifier"], d["CFBundleShortVersionString"])
-          try:
-              import yaml
-              y = yaml.safe_load(open("ios-swiftui/project.yml"))
-              assert y["name"] == "PiliPlay", y["name"]
-              print("  OK yaml project.yml")
-          except ImportError:
-              print("  -- pyyaml 未安装，由 xcodegen 阶段校验")
-          PY
-
-  build:
+  build-ios:
     name: 构建未签名 IPA
-    needs: verify
-    runs-on: macos-15
-    timeout-minutes: 60
+    runs-on: macos-26
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: 安装 XcodeGen
-        run: brew install xcodegen && xcodegen --version
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: pubspec.yaml
 
-      - name: 生成 Xcode 工程
+      - name: 生成版本信息
+        shell: pwsh
+        run: lib/scripts/build.ps1
+
+      - name: 应用 Flutter SDK Patch
+        shell: pwsh
+        run: lib/scripts/patch.ps1 iOS
+
+      - name: 构建（完整日志落盘）
         run: |
           set -euo pipefail
-          cd ios-swiftui
-          xcodegen generate
-          test -d PiliPlay.xcodeproj
-          xcodebuild -list -project PiliPlay.xcodeproj
+          mkdir -p build
+          flutter build ios --release --no-codesign \
+            --dart-define-from-file=pili_release.json --no-pub \
+            2>&1 | tee build/ios-build.log
 
-      - name: 确定版本号
-        id: meta
+      - name: 打包 IPA
         run: |
           set -euo pipefail
-          V="$(cat VERSION | tr -d '\n')"
-          BUILD="$(git rev-list --count HEAD)"
-          echo "version=$V" >> "$GITHUB_OUTPUT"
-          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
-          echo "tag=ios-v$V" >> "$GITHUB_OUTPUT"
-          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $V" \
-            ios-swiftui/PiliPlay/Info.plist
-          /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $BUILD" \
-            ios-swiftui/PiliPlay/Info.plist 2>/dev/null \
-            || /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD" \
-            ios-swiftui/PiliPlay/Info.plist
-          plutil -lint ios-swiftui/PiliPlay/Info.plist
-          echo "版本 $V (build $BUILD)"
+          ln -sf ./build/ios/iphoneos Payload
+          # 让 AltStore / SideStore 重签名时不因内嵌 framework 报错
+          find Payload/Runner.app/Frameworks -type d -name "*.framework" \
+            -exec codesign --force --sign - \
+            --preserve-metadata=identifier,entitlements {} \; 2>/dev/null || true
+          V="$version"
+          [ -n "$V" ] || V="$(git rev-list --count HEAD)"
+          IPA="PiliPlay_ios_${V}.ipa"
+          zip -r9 "$IPA" Payload/Runner.app
+          SIZE="$(stat -f%z "$IPA")"
+          echo "IPA=$IPA" >> "$GITHUB_ENV"
+          echo "IPA_SIZE=$SIZE" >> "$GITHUB_ENV"
+          unzip -t "$IPA" > /dev/null
+          if ! unzip -Z1 "$IPA" | grep -q "Payload/Runner.app/Info.plist"; then
+            echo "✗ IPA 结构异常"; exit 1
+          fi
+          echo "✓ $IPA  $(( SIZE / 1024 )) KB"
 
-      - name: Archive（不签名）
+      - name: 校验品牌信息（非阻断）
         run: |
           set -euo pipefail
-          rm -rf build && mkdir -p build
-          xcodebuild archive \
-            -project "$PROJECT" \
-            -scheme "$SCHEME" \
-            -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -archivePath "$GITHUB_WORKSPACE/$ARCHIVE" \
-            -derivedDataPath "$GITHUB_WORKSPACE/build/DerivedData" \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            2>&1 | tee "$GITHUB_WORKSPACE/build/xcodebuild.log"
-          test -d "$GITHUB_WORKSPACE/$ARCHIVE/Products/Applications/PiliPlay.app"
+          echo "=== Info.plist 摘要 ==="
+          plutil -p Payload/Runner.app/Info.plist \
+            | grep -E "CFBundle(Name|DisplayName|Identifier)" || true
+          # Xcode 产物是 binary plist，用 plutil -extract 读取，避免 grep 匹配不到 UTF-16 中文
+          NAME="$(plutil -extract CFBundleDisplayName raw -o - Payload/Runner.app/Info.plist 2>/dev/null || true)"
+          BID="$(plutil -extract CFBundleIdentifier raw -o - Payload/Runner.app/Info.plist 2>/dev/null || true)"
+          echo "显示名   : ${NAME:-（未读取到）}"
+          echo "Bundle ID: ${BID:-（未读取到）}"
+          if [ "$BID" = "com.piliplay.app" ]; then
+            echo "✓ Bundle ID 正确"
+          else
+            echo "⚠ Bundle ID 非预期（不阻断构建）"
+          fi
+          unzip -t "$IPA" > /dev/null && echo "✓ IPA zip 结构正常"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PiliPlay-unsigned-ipa
+          path: PiliPlay_ios_*.ipa
+          if-no-files-found: error
+          retention-days: 30
 
       - name: 上传失败诊断
         if: failure()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          python3 ios-swiftui/scripts/report_build_failure.py \
-            "$GITHUB_WORKSPACE/build/xcodebuild.log" || true
-
-      - name: 打包未签名 IPA
-        id: ipa
-        env:
-          V: ${{ steps.meta.outputs.version }}
-          B: ${{ steps.meta.outputs.build }}
-        run: |
-          set -euo pipefail
-          APP="$GITHUB_WORKSPACE/$ARCHIVE/Products/Applications/PiliPlay.app"
-          OUT="$GITHUB_WORKSPACE/PiliPlay_ios_${V}+${B}.ipa"
-          bash ios-swiftui/scripts/build_unsigned_ipa.sh "$APP" "$OUT"
-          echo "path=$OUT" >> "$GITHUB_OUTPUT"
-          echo "name=$(basename "$OUT")" >> "$GITHUB_OUTPUT"
-          echo "size=$(stat -f%z "$OUT")" >> "$GITHUB_OUTPUT"
-
-      - name: 校验产物未含签名
-        run: |
-          APP="$GITHUB_WORKSPACE/$ARCHIVE/Products/Applications/PiliPlay.app"
-          if [ -d "$APP/_CodeSignature" ]; then
-            echo "✗ 意外发现签名目录"; exit 1
-          fi
-          echo "✓ 未签名构建，可供 AltStore / SideStore 重签名"
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: PiliPlay-swiftui-unsigned-ipa
-          path: PiliPlay_ios_*.ipa
-          if-no-files-found: error
-          retention-days: 30
+        run: python3 scripts/report_build_failure.py build/ios-build.log || true
 
       - name: 判断发布
         id: rel
@@ -196,40 +118,34 @@ jobs:
         if: steps.rel.outputs.do == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          V: ${{ steps.meta.outputs.version }}
-          TAG: ${{ steps.meta.outputs.tag }}
-          IPA: ${{ steps.ipa.outputs.name }}
         run: |
           set -euo pipefail
-          NOTES=$(cat <<'EOF'
-          ## PiliPlay iOS · SwiftUI
+          V="$version"
+          TAG="${GITHUB_REF##*/}"
+          # dispatch 时用 pubspec 版本号派生语义化 tag（2.2.0+6238 → ios-v0.0.1）
+          [[ "$TAG" == ios-v* ]] || TAG="ios-v${V%%+*}"
+          IPA="$IPA"
+          NOTES=$(cat <<EOF
+          ## PiliPlay iOS
 
-          **iOS 前端已改为原生 SwiftUI**；Android 仍使用 Flutter 代码库。
-          永久免费、无广告、非盈利，与哔哩哔哩官方无任何关联。
+          基于 PiliNara（PiliPlus 增强分支）定制，**无广告 · 不追踪 · 非盈利**。
 
           ### 安装（无需付费开发者账号）
-          1. 下载 `PiliPlay_ios_*.ipa`
-          2. AltStore / SideStore / Sideloadly + 自己的 Apple ID 签名安装
+          1. 下载 \`PiliPlay_ios_*.ipa\`
+          2. 用 AltStore / SideStore / Sideloadly 配合自己的 Apple ID 签名安装
           3. iOS 16+ 开启「开发者模式」，在「VPN 与设备管理」信任证书
-          4. 免费签名 7 天；把 `piliplay-source.json` 加为源可订阅更新
+          4. 免费签名 7 天有效；也可添加 \`piliplay-source.json\` 作为 AltStore 源订阅更新
 
-          ### 说明
-          SwiftUI 版覆盖首页推荐/热门、搜索、排行榜、视频详情与播放、
-          Canvas 弹幕、分P、评论、三连、扫码登录、个人中心、设置与赞助页。
-          动态、直播、番剧、离线缓存等仍在 Flutter 版中，两个前端的
-          本地设置互不共享（SwiftUI 用 UserDefaults/Keychain，Flutter 用 Hive）。
-
-          GPL-3.0，详见 `NOTICE.md`。不提供破解或绕过会员限制的能力。
+          ### 许可
+          GPL-3.0。基于 Starfallan/PiliNara 与 bggRGjQaUbCoE/PiliPlus，
+          详见仓库 \`NOTICE.md\`。与哔哩哔哩官方无任何关联。
           EOF
           )
           gh release view "$TAG" >/dev/null 2>&1 \
             && gh release upload "$TAG" "$IPA" --clobber \
-            || gh release create "$TAG" "$IPA" \
-                 --title "PiliPlay iOS $TAG (SwiftUI)" --notes "$NOTES"
+            || gh release create "$TAG" "$IPA" --title "PiliPlay iOS $TAG" --notes "$NOTES"
           echo "TAG=$TAG" >> "$GITHUB_ENV"
-          echo "IPA_NAME=$IPA" >> "$GITHUB_ENV"
-          echo "IPA_SIZE=${{ steps.ipa.outputs.size }}" >> "$GITHUB_ENV"
-          echo "VERSION=${V}+${{ steps.meta.outputs.build }}" >> "$GITHUB_ENV"
+          echo "IPA_NAME=$(basename "$IPA")" >> "$GITHUB_ENV"
 
       - name: 生成 AltStore / SideStore 源
         if: steps.rel.outputs.do == 'true'
@@ -237,17 +153,18 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          TAG="$TAG"
           python3 scripts/make_altstore_source.py \
             --repo "$GITHUB_REPOSITORY" --tag "$TAG" \
             --ipa-name "$IPA_NAME" --size "$IPA_SIZE" \
-            --app-version "$VERSION" \
+            --app-version "$version" \
             --output piliplay-source.json
           gh release upload "$TAG" piliplay-source.json --clobber
 
       - name: 构建摘要
         if: always()
         run: |
-          echo "### PiliPlay iOS (SwiftUI)" >> "$GITHUB_STEP_SUMMARY"
-          echo "- 前端：原生 SwiftUI（ios-swiftui/）" >> "$GITHUB_STEP_SUMMARY"
-          echo "- 主题色：#FB7299" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Android：Flutter（独立工作流）" >> "$GITHUB_STEP_SUMMARY"
+          echo "### PiliPlay iOS" >> "$GITHUB_STEP_SUMMARY"
+          echo "- IPA: \`$IPA\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 显示名：PiliPlay" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 来源：PiliNara (GPL-3.0)" >> "$GITHUB_STEP_SUMMARY"

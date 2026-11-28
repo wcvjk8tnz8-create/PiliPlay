@@ -19,6 +19,7 @@ import 'package:PiliPlus/utils/date_utils.dart';
 import 'package:PiliPlus/utils/device_utils.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/default_settings.dart';
 import 'package:PiliPlus/pages/setting/pages/dual_font_page.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
@@ -51,6 +52,9 @@ class _AboutPageState extends State<AboutPage> {
   late bool _forceInAppLinks =
       GStorage.setting.get(SettingBoxKey.forceInAppLinks,
           defaultValue: false) as bool;
+
+  // SwiftUI 观感开关：默认跟随平台（iOS 开 / Android 关）
+  late bool _swiftUIStyle = Pref.swiftUIStyle;
 
   @override
   void initState() {
@@ -250,6 +254,30 @@ Commit Hash: ${BuildConfig.commitHash}''',
                   : Icons.radio_button_unchecked,
               size: 20,
               color: _forceInAppLinks ? theme.colorScheme.primary : outline,
+            ),
+          ),
+          ListTile(
+            onTap: () {
+              final v = !_swiftUIStyle;
+              GStorage.setting.put('swiftUIStyle', v);
+              setState(() => _swiftUIStyle = v);
+              SmartDialog.showToast(
+                v ? '已开启 SwiftUI 观感，重启应用后完全生效' : '已恢复原生 Flutter 观感',
+              );
+            },
+            leading: const Icon(Icons.apple_outlined),
+            title: const Text('SwiftUI 风格界面'),
+            subtitle: Text(
+              '当前${_swiftUIStyle ? "开启" : "关闭"} · 默认 iOS 开、Android 关\n'
+              '仅调整控件外观，接口 / 登录 / 二维码不受影响',
+              style: subTitleStyle,
+            ),
+            trailing: Icon(
+              _swiftUIStyle
+                  ? Icons.check_circle_outline
+                  : Icons.radio_button_unchecked,
+              size: 20,
+              color: _swiftUIStyle ? theme.colorScheme.primary : outline,
             ),
           ),
           ListTile(
