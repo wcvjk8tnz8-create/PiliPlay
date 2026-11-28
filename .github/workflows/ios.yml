@@ -61,7 +61,7 @@ jobs:
           find Payload/Runner.app/Frameworks -type d -name "*.framework" \
             -exec codesign --force --sign - \
             --preserve-metadata=identifier,entitlements {} \; 2>/dev/null || true
-          V="${{ env.version }}"
+          V="$version"
           [ -n "$V" ] || V="$(git rev-list --count HEAD)"
           IPA="SmoothBili_ios_${V}.ipa"
           zip -r9 "$IPA" Payload/Runner.app
@@ -139,7 +139,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          TAG="${{ env.TAG }}"
+          TAG="$TAG"
           python3 scripts/make_altstore_source.py \
             --repo "$GITHUB_REPOSITORY" --tag "$TAG" \
             --ipa-name "$IPA_NAME" --size "$IPA_SIZE" \
