@@ -128,7 +128,6 @@ class SwiftUIRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final dim = scheme.onSurfaceVariant;
     return GestureDetector(
-      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

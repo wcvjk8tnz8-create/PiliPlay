@@ -265,7 +265,7 @@ Commit Hash: ${BuildConfig.commitHash}''',
                 v ? '已开启 SwiftUI 观感，重启应用后完全生效' : '已恢复原生 Flutter 观感',
               );
             },
-            leading: const Icon(Icons.apple_outlined),
+            leading: const Icon(Icons.auto_awesome_outlined),
             title: const Text('SwiftUI 风格界面'),
             subtitle: Text(
               '当前${_swiftUIStyle ? "开启" : "关闭"} · 默认 iOS 开、Android 关\n'
