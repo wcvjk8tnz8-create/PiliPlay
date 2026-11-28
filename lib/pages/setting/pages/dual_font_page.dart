@@ -115,7 +115,7 @@ class _DualFontPageState extends State<DualFontPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('中文预览：前方高能反应 哔哩滑滑 弹幕',
+                  Text('中文预览：前方高能反应 弹幕 666',
                       style: TextStyle(fontFamily: _cjk, fontSize: 16)),
                   const SizedBox(height: 10),
                   Text('English 123 ABC abc 0.5x Smooth',
