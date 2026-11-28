@@ -51,7 +51,7 @@ struct MineView: View {
     private var profileHeader: some View {
         if credentials.isLogin {
             HStack(spacing: 14) {
-                RemoteImage(url: CDN.normalize(myInfo?.face?.stringValue)) {
+                RemoteImage(url: CDN.normalize(myInfo?.face?.value)) {
                     Circle().fill(Theme.pink.opacity(0.18))
                 }
                 .frame(width: 56, height: 56)
@@ -99,7 +99,7 @@ struct FavListView: View {
             } else if folders.isEmpty {
                 Text("暂无收藏夹").foregroundStyle(Theme.textDim)
             } else {
-                List(folders, id: \.id.value) { folder in
+                List(Array(folders.enumerated()), id: \.offset) { _, folder in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(folder.title.string)
                             .font(.subheadline)
