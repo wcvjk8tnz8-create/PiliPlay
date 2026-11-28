@@ -122,7 +122,7 @@ jobs:
           set -euo pipefail
           V="$version"
           TAG="${GITHUB_REF##*/}"
-          # dispatch 时用 pubspec 版本号派生语义化 tag（2.2.0+6238 → ios-v2.2.0）
+          # dispatch 时用 pubspec 版本号派生语义化 tag（2.2.0+6238 → ios-v0.0.1）
           [[ "$TAG" == ios-v* ]] || TAG="ios-v${V%%+*}"
           IPA="$IPA"
           NOTES=$(cat <<EOF
