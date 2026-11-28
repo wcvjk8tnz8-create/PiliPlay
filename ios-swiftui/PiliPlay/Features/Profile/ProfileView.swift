@@ -177,7 +177,7 @@ struct AboutView: View {
                     Image(systemName: "play.rectangle.on.rectangle")
                         .font(.system(size: 46))
                         .foregroundStyle(Theme.accent)
-                    Text("PiliPlay · PiliPlay")
+                    Text("PiliPlay")
                         .font(.headline)
                     Text("无广告 · 不追踪 · 非盈利")
                         .font(.caption)

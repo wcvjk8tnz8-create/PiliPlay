@@ -9,6 +9,8 @@ import Foundation
 // 顶层可执行代码只允许出现在 main.swift 里，@main 则不受文件名限制。
 //
 // 期望值由一份独立的 Python 实现（按 bilibili-API-collect 规范重写）算出，
+// 中文用例刻意保留「哔哩滑滑」字面量：品牌改名时勿一并替换输入，
+// 否则期望哈希/编码值会失配导致自检假失败。
 // 属于跨语言对拍，能抓出编码、排序、字符过滤、字节序等字节级错误。
 // MD5 前两组是 RFC 1321 标准测试向量。
 
@@ -45,8 +47,8 @@ struct AlgorithmTests {
         print("MD5")
         check("空串", MD5.hex(""), "d41d8cd98f00b204e9800998ecf8427e")
         check("abc", MD5.hex("abc"), "900150983cd24fb0d6963f7d28e17f72")
-        check("piliplay", MD5.hex("piliplay"), "789a03ea9450f336e1fa2525cb63c101")
-        check("中文 UTF-8", MD5.hex("PiliPlay"), "e000304c113195e8f3ead41d0ba37292")
+        check("小写英文", MD5.hex("piliplay"), "ac2c5fa6a9c645a913c3946def4d07bb")
+        check("中文 UTF-8", MD5.hex("哔哩滑滑"), "e000304c113195e8f3ead41d0ba37292")
         check("Data 入口", MD5.hex(Data("abc".utf8)), "900150983cd24fb0d6963f7d28e17f72")
 
         // 2) WBI 密钥重排（官方示例）
@@ -61,7 +63,7 @@ struct AlgorithmTests {
 
         // 3) encodeComponent 必须对齐 JS encodeURIComponent（含中文与保留字）
         print("百分号编码")
-        check("中文", WBI.encodeComponent("PiliPlay"),
+        check("中文", WBI.encodeComponent("哔哩滑滑"),
               "%E5%93%94%E5%93%A9%E6%BB%91%E6%BB%91")
         check("保留 -_.~", WBI.encodeComponent("a-_.~b"), "a-_.~b")
         check("空格与符号", WBI.encodeComponent("a b&c=d"), "a%20b%26c%3Dd")
@@ -80,7 +82,7 @@ struct AlgorithmTests {
 
         // 5) 签名：中文 + !'()* 过滤 + 特殊字符（最容易写错的一组）
         let tricky = WBI.sign(
-            params: ["q": "PiliPlay!'()* 测试", "x": "a b&c=d"],
+            params: ["q": "哔哩滑滑!'()* 测试", "x": "a b&c=d"],
             keys: keys, wts: 1_700_000_000
         )
         check("中文特殊字符 w_rid", parameter("w_rid", in: tricky) ?? "(缺失)",
