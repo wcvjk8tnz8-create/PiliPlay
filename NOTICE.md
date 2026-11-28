@@ -85,6 +85,18 @@
     **未改动接口、WBI、buvid、bili_ticket、dm_img、二维码、登录、数据层，
     也未改动 Android surface attach 时序。**
 
+16. 修改 `lib/plugin/pl_player/controller.dart`（新增
+    `frameMasked` 视图信号）、`lib/plugin/pl_player/widgets/simple_video.dart`
+    （新增可选 `mask`）、`lib/plugin/pl_player/view/view.dart`、
+    `lib/common/widgets/pip_mini_video_content.dart`：修复切换视频时
+    短暂显示上一个视频的残留帧问题；换片期间仍挂载 Texture、只叠
+    不透明底色，避免切回首帧黑屏死锁。
+17. 修改 `lib/pages/video/view.dart`、
+    `lib/pages/video/introduction/ugc/view.dart`、
+    `lib/pages/video/introduction/pgc/view.dart`：播放器顶栏增加
+    直达「下载视频」按钮、简介页增加显眼下载条，文案统一为「下载」
+    （原为「缓存」）。下载服务与 `onDownload` 未改动。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。

@@ -450,8 +450,8 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           ActionItem(
             icon: const Icon(CustomIcons.download),
             onTap: () => videoDetailCtr.onDownload(context),
-            text: '缓存',
-            semanticsLabel: '缓存',
+            text: '下载',
+            semanticsLabel: '下载',
           ),
           Obx(
             () => ActionItem(

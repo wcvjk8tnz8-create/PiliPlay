@@ -48,6 +48,7 @@ class PipMiniVideoContent extends StatelessWidget {
                 child: SimpleVideo(
                   controller: videoController,
                   aspectRatio: videoFit.aspectRatio,
+                  mask: plPlayerController.frameMasked,
                 ),
               ),
             );

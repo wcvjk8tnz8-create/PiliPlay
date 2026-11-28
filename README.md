@@ -204,6 +204,30 @@ Hive 结构与设置导入兼容层。二维码与登录流程保持上游 PiliN
 > 更正：先前一度加入了独立的 `ios-swiftui/` 原生工程并切换了 iOS 构建链，
 > 那不是本项目的方向，已移除；iOS 出包恢复为 `flutter build ios`。
 
+## 修复：切换视频时短暂显示上一个视频 / 下载入口
+
+**切换视频残影**：`setDataSource` 复用同一个 Player / VideoController，
+`player.open()` 异步加载新片期间纹理里仍是上一视频的最后一帧，于是
+「切换后先看到上一个视频，加载完才变成下一个」。
+
+修复：`PlPlayerController.frameMasked`（`ValueNotifier<bool>`）在
+`setDataSource` 开头置 true，`player.open()` 后打开解除许可，新片
+`stream.videoParams` 给出有效尺寸时解除（6 秒兜底防死锁）。
+`SimpleVideo` 新增可选 `mask`，被遮挡时**仍渲染 Texture**、只叠一层
+不透明底色 —— 卸载 Texture 会切断原生 `VideoOutput.Resize` 链，
+反而回到上一轮修过的首帧黑屏死锁。主播放器与小窗都接入。
+
+**下载入口**：之前只有「⋮ 菜单 → 缓存视频」和简介操作行里一个叫
+「缓存」的小图标，一排 7~8 个图标里很难找。现在：
+
+- 播放器顶栏（普通态 / 全屏态）各加一个直达「下载视频」按钮
+- 简介页操作行下方加一条显眼的「下载视频 · 可选分P与清晰度」按钮
+- 全仓文案统一为「下载」（UGC / PGC / ⋮ 菜单）
+- 下载调用仍是 `onDownload`，功能与下载服务一行未改
+
+> **明确未改动**：接口、WBI 签名、buvid 激活、bili_ticket、dm_img、
+> 二维码、登录、凭据、数据层、设置兼容层、下载服务本身。
+
 ## 修复：视频有时黑屏、切小窗才显示画面
 
 这是自 PiliNara / media-kit fork 继承的首帧可见性竞态，不是解码或网络问题。

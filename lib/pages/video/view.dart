@@ -1414,9 +1414,30 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
               Center(child: playBtn),
               Align(
                 alignment: .centerRight,
-                child: videoDetailController.playedTime == null
-                    ? _moreBtn(colorScheme.onSurface)
-                    : SizedBox(
+                child: Row(
+                  mainAxisSize: .min,
+                  children: [
+                    if (!videoDetailController.isFileSource)
+                      SizedBox(
+                        width: 42,
+                        height: 34,
+                        child: IconButton(
+                          tooltip: '下载视频',
+                          style: const ButtonStyle(
+                            padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                          ),
+                          icon: Icon(
+                            Icons.download,
+                            size: 20,
+                            color: colorScheme.onSurface,
+                          ),
+                          onPressed: () =>
+                              videoDetailController.onDownload(this.context),
+                        ),
+                      ),
+                    videoDetailController.playedTime == null
+                        ? _moreBtn(colorScheme.onSurface)
+                        : SizedBox(
                         width: 42,
                         height: 34,
                         child: IconButton(
@@ -1435,6 +1456,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                           ),
                         ),
                       ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -1882,6 +1905,27 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                   ),
                 ),
                 const Spacer(),
+                if (!videoDetailController.isFileSource)
+                  SizedBox(
+                    width: 42,
+                    height: 34,
+                    child: IconButton(
+                      tooltip: '下载视频',
+                      style: const ButtonStyle(
+                        padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                      ),
+                      icon: const Icon(
+                        Icons.download,
+                        size: 20,
+                        color: Colors.white,
+                        shadows: [
+                          Shadow(blurRadius: 1.5, color: Colors.black),
+                        ],
+                      ),
+                      onPressed: () =>
+                          videoDetailController.onDownload(this.context),
+                    ),
+                  ),
                 _moreBtn(
                   Colors.white,
                   shadows: const [
@@ -1926,7 +1970,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       if (!videoDetailController.isFileSource)
         PopupMenuItem(
           onTap: () => videoDetailController.onDownload(this.context),
-          child: const Text('缓存视频'),
+          child: const Text('下载视频'),
         ),
       if (videoDetailController.cover.value.isNotEmpty)
         PopupMenuItem(

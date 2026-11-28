@@ -35,12 +35,18 @@ class SimpleVideo extends StatefulWidget {
     required this.controller,
     this.aspectRatio,
     this.filterQuality = FilterQuality.low,
+    this.mask,
   });
 
   final Color fill;
   final VideoController controller;
   final double? aspectRatio;
   final FilterQuality filterQuality;
+
+  /// 为 true 时盖住旧帧（换片期间）。
+  /// **仍会渲染 Texture**，只是叠一层不透明底色 —— 卸载 Texture 会切断
+  /// 原生端的 VideoOutput.Resize 链，反而回到首帧黑屏死锁。
+  final ValueListenable<bool>? mask;
 
   @override
   State<SimpleVideo> createState() => SimpleVideoState();
@@ -146,10 +152,15 @@ class SimpleVideoState extends State<SimpleVideo> {
     return LayoutBuilder(
       builder: (context, constraints) {
         return ListenableBuilder(
-          listenable: Listenable.merge([ctr.id, ctr.rect]),
+          listenable: Listenable.merge(<Listenable?>[
+            ctr.id,
+            ctr.rect,
+            widget.mask,
+          ]),
           builder: (context, _) {
             final id = ctr.id.value;
             final rect = ctr.rect.value;
+            final masked = widget.mask?.value ?? false;
             final hasUsableRect =
                 rect != null && (rect.width > 1.0 || rect.height > 1.0);
 
@@ -189,10 +200,12 @@ class SimpleVideoState extends State<SimpleVideo> {
                     textureId: id,
                     filterQuality: widget.filterQuality,
                   ),
-                  // 原版判据：1×1 rect 表示尚无有效画面，盖 fill 色
-                  if (rect != null &&
-                      rect.width <= 1.0 &&
-                      rect.height <= 1.0)
+                  // 1×1 rect（尚无有效画面）或换片遮挡：盖不透明底色。
+                  // 换片时不卸载 Texture，只挡住上一个视频的残留帧。
+                  if (masked ||
+                      (rect != null &&
+                          rect.width <= 1.0 &&
+                          rect.height <= 1.0))
                     Positioned.fill(child: ColoredBox(color: widget.fill)),
                 ],
               ),

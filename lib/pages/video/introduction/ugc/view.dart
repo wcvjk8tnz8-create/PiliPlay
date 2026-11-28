@@ -185,6 +185,21 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
                       introController,
                       videoDetail.stat,
                     ),
+                    if (!videoDetailCtr.isFileSource) ...[
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => videoDetailCtr.onDownload(context),
+                          icon: const Icon(Icons.download, size: 18),
+                          label: const Text('下载视频 · 可选分P与清晰度'),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(40),
+                            shape: const StadiumBorder(),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                   // 合集
                   if (!isLoading &&
@@ -534,8 +549,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           ActionItem(
             icon: const Icon(CustomIcons.download),
             onTap: () => videoDetailCtr.onDownload(context),
-            text: '缓存',
-            semanticsLabel: '缓存',
+            text: '下载',
+            semanticsLabel: '下载',
           ),
           Obx(
             () => ActionItem(
