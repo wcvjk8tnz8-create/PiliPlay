@@ -168,7 +168,7 @@ guest 调 openURL
 
 ## 版本
 
-当前版本 **0.0.1**（完整记录见 [`VERSIONING.md`](VERSIONING.md)）。
+当前版本 **0.1.0**（完整记录见 [`VERSIONING.md`](VERSIONING.md)）。
 
 ```bash
 python3 scripts/bump.py small    # 小改动 → 0.0.1.1
@@ -176,9 +176,11 @@ python3 scripts/bump.py major    # 大改动 → 0.0.2
 python3 scripts/bump.py huge     # 超大改动 → 0.1.0
 ```
 
-两个仓库共用同一版本号，`VERSION` 是唯一真源。
+版本机制只作用于 `PiliPlay`；`smoothbili` Web 仓库已废弃归档，不再参与迭代。
 
 ---
+
+> **注意**：`smoothbili` Web 仓库已废弃归档，本项目是唯一活跃仓库。
 
 ## 双前端架构（0.1.0 起）
 
