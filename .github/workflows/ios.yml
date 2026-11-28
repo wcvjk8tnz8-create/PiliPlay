@@ -1,60 +1,154 @@
-name: Build for iOS
+name: SmoothBili · iOS
+
+# 基于 PiliNara 的 iOS 出包流程，产出未签名 IPA。
+# 公开仓库用 macOS runner 免费；无需 Apple Developer 账号。
 
 on:
-  workflow_call:
-    inputs:
-      tag:
-        description: "tag"
-        required: false
-        default: ""
-        type: string
   workflow_dispatch:
+    inputs:
+      create_release:
+        description: "同时创建 GitHub Release 与 AltStore 源"
+        type: boolean
+        default: true
+  push:
+    tags: ["ios-v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build-macos-app:
-    name: Release IOS
+  build-ios:
+    name: 构建未签名 IPA
     runs-on: macos-26
+    timeout-minutes: 90
     steps:
-      - name: Checkout code
+      - name: Checkout
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Setup flutter
+      - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version-file: pubspec.yaml
 
-      - name: Set and Extract version
+      - name: 生成版本信息
         shell: pwsh
         run: lib/scripts/build.ps1
 
-      - name: Apply Patch
+      - name: 应用 Flutter SDK Patch
         shell: pwsh
         run: lib/scripts/patch.ps1 iOS
 
-      - name: Build iOS
+      - name: 构建（完整日志落盘）
         run: |
-          flutter build ios --release --no-codesign --dart-define-from-file=pili_release.json --no-pub
+          set -euo pipefail
+          mkdir -p build
+          flutter build ios --release --no-codesign \
+            --dart-define-from-file=pili_release.json --no-pub \
+            2>&1 | tee build/ios-build.log
+
+      - name: 打包 IPA
+        run: |
+          set -euo pipefail
           ln -sf ./build/ios/iphoneos Payload
-          # make AltSign happy...
-          find Payload/Runner.app/Frameworks -type d -name "*.framework" -exec codesign --force --sign - --preserve-metadata=identifier,entitlements {} \;
-          zip -r9 PiliNara_ios_${{env.version}}.ipa Payload/runner.app
+          # 让 AltStore / SideStore 重签名时不因内嵌 framework 报错
+          find Payload/Runner.app/Frameworks -type d -name "*.framework" \
+            -exec codesign --force --sign - \
+            --preserve-metadata=identifier,entitlements {} \; 2>/dev/null || true
+          V="${{ env.version }}"
+          [ -n "$V" ] || V="$(git rev-list --count HEAD)"
+          IPA="SmoothBili_ios_${V}.ipa"
+          zip -r9 "$IPA" Payload/Runner.app
+          echo "IPA=$IPA" >> "$GITHUB_ENV"
+          echo "IPA_SIZE=$(stat -f%z "$IPA")" >> "$GITHUB_ENV"
+          unzip -t "$IPA" > /dev/null
+          if ! unzip -Z1 "$IPA" | grep -q "Payload/Runner.app/Info.plist"; then
+            echo "✗ IPA 结构异常"; exit 1
+          fi
+          echo "✓ $IPA  $(( IPA_SIZE / 1024 )) KB"
 
-      - name: Release
-        if: ${{ github.event.inputs.tag != '' }}
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ github.event.inputs.tag }}
-          name: ${{ github.event.inputs.tag }}
-          target_commitish: ${{ github.sha }}
-          files: |
-            PiliNara_ios_*.ipa
+      - name: 校验品牌信息
+        run: |
+          plutil -p Payload/Runner.app/Info.plist | grep -E "CFBundle(Name|DisplayName|Identifier)"
+          unzip -p "$IPA" Payload/Runner.app/Info.plist | grep -q "哔哩滑滑" \
+            && echo "✓ 显示名已改为 哔哩滑滑"
 
-      - name: Upload ios release
-        uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v7
         with:
-          archive: false
-          name: iOS-release
-          path: PiliNara_ios_*.ipa
+          name: SmoothBili-unsigned-ipa
+          path: SmoothBili_ios_*.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: 上传失败诊断
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/report_build_failure.py build/ios-build.log || true
+
+      - name: 判断发布
+        id: rel
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/ios-v* ]] || [ "${{ inputs.create_release }}" = "true" ]; then
+            echo "do=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "do=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 创建 Release
+        if: steps.rel.outputs.do == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF##*/}"
+          [[ "$TAG" == ios-v* ]] || TAG="ios-v${GITHUB_RUN_NUMBER}"
+          IPA="${{ env.IPA }}"
+          NOTES=$(cat <<EOF
+          ## SmoothBili · 哔哩滑滑 iOS
+
+          基于 PiliNara（PiliPlus 增强分支）定制，**无广告 · 不追踪 · 非盈利**。
+
+          ### 安装（无需付费开发者账号）
+          1. 下载 \`SmoothBili_ios_*.ipa\`
+          2. 用 AltStore / SideStore / Sideloadly 配合自己的 Apple ID 签名安装
+          3. iOS 16+ 开启「开发者模式」，在「VPN 与设备管理」信任证书
+          4. 免费签名 7 天有效；也可添加 \`smoothbili-source.json\` 作为 AltStore 源订阅更新
+
+          ### 许可
+          GPL-3.0。基于 Starfallan/PiliNara 与 bggRGjQaUbCoE/PiliPlus，
+          详见仓库 \`NOTICE.md\`。与哔哩哔哩官方无任何关联。
+          EOF
+          )
+          gh release view "$TAG" >/dev/null 2>&1 \
+            && gh release upload "$TAG" "$IPA" --clobber \
+            || gh release create "$TAG" "$IPA" --title "SmoothBili iOS $TAG" --notes "$NOTES"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "IPA_NAME=$(basename "$IPA")" >> "$GITHUB_ENV"
+
+      - name: 生成 AltStore / SideStore 源
+        if: steps.rel.outputs.do == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${{ env.TAG }}"
+          python3 scripts/make_altstore_source.py \
+            --repo "$GITHUB_REPOSITORY" --tag "$TAG" \
+            --ipa-name "${{ env.IPA_NAME }}" --size "${{ env.IPA_SIZE }}" \
+            --output smoothbili-source.json
+          gh release upload "$TAG" smoothbili-source.json --clobber
+
+      - name: 构建摘要
+        if: always()
+        run: |
+          echo "### SmoothBili iOS" >> "$GITHUB_STEP_SUMMARY"
+          echo "- IPA: \`${{ env.IPA }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 显示名：哔哩滑滑" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 来源：PiliNara (GPL-3.0)" >> "$GITHUB_STEP_SUMMARY"

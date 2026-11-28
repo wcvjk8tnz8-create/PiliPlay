@@ -123,9 +123,9 @@ class _AboutPageState extends State<AboutPage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  '基于PiliPlus做了一些自用修改',
+                  '基于 PiliNara / PiliPlus 定制 · 无广告不追踪',
                   style: TextStyle(color: outline),
-                  semanticsLabel: '与你一起，发现不一样的世界',
+                  semanticsLabel: 'SmoothBili · 哔哩滑滑',
                 ),
                 const Icon(
                   Icons.accessibility_new,
@@ -172,14 +172,46 @@ Commit Hash: ${BuildConfig.commitHash}''',
           ListTile(
             onTap: () => PageUtils.launchURL(Constants.sourceCodeUrl),
             leading: const Icon(Icons.code),
-            title: const Text('Source Code'),
+            title: const Text('项目源码'),
             subtitle: Text(Constants.sourceCodeUrl, style: subTitleStyle),
           ),
           ListTile(
             onTap: () => PageUtils.launchURL(Constants.upstreamCodeUrl),
             leading: const Icon(Icons.code),
-            title: const Text('Upstream Code'),
+            title: const Text('Fork 来源'),
             subtitle: Text(Constants.upstreamCodeUrl, style: subTitleStyle),
+          ),
+          ListTile(
+            onTap: () => showDialog(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: const Text('赞助开发者'),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Image.asset('assets/images/alipayhk.png'),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'SmoothBili 永久免费、无广告、非盈利。\n'
+                        '赞助不解锁任何特权，仅用于覆盖开发成本。',
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Get.back(),
+                    child: const Text('关闭'),
+                  ),
+                ],
+              ),
+            ),
+            leading: const Icon(Icons.favorite_outline),
+            title: const Text('赞助开发者'),
+            subtitle: Text('AlipayHK · 不解锁任何特权', style: subTitleStyle),
+            trailing: Icon(Icons.arrow_forward, size: 16, color: outline),
           ),
           if (Platform.isAndroid)
             ListTile(
