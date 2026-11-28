@@ -65,13 +65,14 @@ jobs:
           [ -n "$V" ] || V="$(git rev-list --count HEAD)"
           IPA="SmoothBili_ios_${V}.ipa"
           zip -r9 "$IPA" Payload/Runner.app
+          SIZE="$(stat -f%z "$IPA")"
           echo "IPA=$IPA" >> "$GITHUB_ENV"
-          echo "IPA_SIZE=$(stat -f%z "$IPA")" >> "$GITHUB_ENV"
+          echo "IPA_SIZE=$SIZE" >> "$GITHUB_ENV"
           unzip -t "$IPA" > /dev/null
           if ! unzip -Z1 "$IPA" | grep -q "Payload/Runner.app/Info.plist"; then
             echo "✗ IPA 结构异常"; exit 1
           fi
-          echo "✓ $IPA  $(( IPA_SIZE / 1024 )) KB"
+          echo "✓ $IPA  $(( SIZE / 1024 )) KB"
 
       - name: 校验品牌信息
         run: |
@@ -109,7 +110,7 @@ jobs:
           set -euo pipefail
           TAG="${GITHUB_REF##*/}"
           [[ "$TAG" == ios-v* ]] || TAG="ios-v${GITHUB_RUN_NUMBER}"
-          IPA="${{ env.IPA }}"
+          IPA="$IPA"
           NOTES=$(cat <<EOF
           ## SmoothBili · 哔哩滑滑 iOS
 
@@ -141,7 +142,7 @@ jobs:
           TAG="${{ env.TAG }}"
           python3 scripts/make_altstore_source.py \
             --repo "$GITHUB_REPOSITORY" --tag "$TAG" \
-            --ipa-name "${{ env.IPA_NAME }}" --size "${{ env.IPA_SIZE }}" \
+            --ipa-name "$IPA_NAME" --size "$IPA_SIZE" \
             --output smoothbili-source.json
           gh release upload "$TAG" smoothbili-source.json --clobber
 
@@ -149,6 +150,6 @@ jobs:
         if: always()
         run: |
           echo "### SmoothBili iOS" >> "$GITHUB_STEP_SUMMARY"
-          echo "- IPA: \`${{ env.IPA }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- IPA: \`$IPA\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- 显示名：哔哩滑滑" >> "$GITHUB_STEP_SUMMARY"
           echo "- 来源：PiliNara (GPL-3.0)" >> "$GITHUB_STEP_SUMMARY"
