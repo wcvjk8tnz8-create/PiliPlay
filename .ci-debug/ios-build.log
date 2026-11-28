@@ -1,0 +1,54 @@
+来源: build/ios-build.log
+总行数: 42  命中: 1
+
+=== 关键行 ===
+  ...
+   19: Running Xcode build...                                          
+   20: Xcode build done.                                           274.9s
+>> 21: Failed to build iOS app
+   22: ════════════════════════════════════════════════════════════════════════════════
+   23: Building a deployable iOS app requires a selected Development Team with a 
+
+=== 末尾 60 行 ===
+  Warning: Building for device with codesigning disabled. You will have to manually codesign before deploying to device.
+  Building com.piliplay.app for device (ios-release)...
+  Updating minimum iOS deployment target to 15.0.
+  Upgrading project.pbxproj
+  Upgrading AppFrameworkInfo.plist
+  Upgrading Podfile
+  Adding Swift Package Manager integration...                     
+  Xcode is fetching Swift Package Manager dependencies. This may take several minutes...
+  Adding Swift Package Manager integration...                        45.6s
+  The following plugins do not support Swift Package Manager for ios:
+    - flutter_inappwebview_ios
+    - gt3_flutter_plugin
+    - live_photo_maker
+    - media_kit_libs_ios_video
+    - media_kit_native_event_loop
+    - media_kit_video
+  This will become an error in a future version of Flutter. Please contact the plugin maintainers to request Swift Package Manager adoption.
+  Running pod install...                                              9.1s
+  Running Xcode build...                                          
+  Xcode build done.                                           274.9s
+  Failed to build iOS app
+  ════════════════════════════════════════════════════════════════════════════════
+  Building a deployable iOS app requires a selected Development Team with a 
+  Provisioning Profile. Please ensure that a Development Team is selected by:
+    1- Open the Flutter project's Xcode target with
+         open ios/Runner.xcworkspace
+    2- Select the 'Runner' project in the navigator then the 'Runner' target
+       in the project settings
+    3- Make sure a 'Development Team' is selected under Signing & Capabilities > Team. 
+       You may need to:
+           - Log in with your Apple ID in Xcode first
+           - Ensure you have a valid unique Bundle ID
+           - Register your device with your Apple Developer Account
+           - Let Xcode automatically provision a profile for your app
+    4- Build or run your project again
+  
+  For more information, please visit:
+    https://flutter.dev/to/ios-development-team
+  
+  Or run on an iOS simulator without code signing
+  ════════════════════════════════════════════════════════════════════════════════
+  Encountered error while building for device.
