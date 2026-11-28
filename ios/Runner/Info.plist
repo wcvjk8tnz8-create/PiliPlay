@@ -80,6 +80,9 @@
 		<array>
 			<string>https</string>
 			<string>http</string>
+			<string>livecontainer</string>
+			<string>livecontainer2</string>
+			<string>livecontainer3</string>
 		</array>
 		<!-- Add Scheme related information -->
 		<key>CFBundleURLTypes</key>
