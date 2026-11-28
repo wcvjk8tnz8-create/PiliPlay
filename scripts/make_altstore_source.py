@@ -38,7 +38,7 @@ src = {
             "localizedDescription": "未签名构建，需由 AltStore / SideStore 签名后安装。",
             "downloadURL": url,
             "size": a.size,
-            "minOSVersion": "13.0",
+            "minOSVersion": "15.0",
         }],
     }],
     "news": [],
