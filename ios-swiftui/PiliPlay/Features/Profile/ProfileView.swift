@@ -57,9 +57,9 @@ struct MineView: View {
                 .frame(width: 56, height: 56)
                 .clipShape(Circle())
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(myInfo?.name?.string ?? credentials.credential.uname)
+                    Text(displayName)
                         .font(.headline)
-                    Text("Lv\(myInfo?.level.int ?? 0) · 硬币 \(myInfo?.coins.int ?? 0)")
+                    Text(levelText)
                         .font(.caption)
                         .foregroundStyle(Theme.textDim)
                 }
@@ -79,6 +79,18 @@ struct MineView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
         }
+    }
+
+    /// 个人资料文案：先解开 MyInfo，避免 Loose 类型的双层 Optional 陷阱
+    private var displayName: String {
+        if let info = myInfo, let name = info.name,
+           let value = name.value, !value.isEmpty { return value }
+        return credentials.credential.uname
+    }
+
+    private var levelText: String {
+        guard let info = myInfo else { return "Lv0 · 硬币 0" }
+        return "Lv\(info.level.int) · 硬币 \(info.coins.int)"
     }
 
     /// 头像：先解开 MyInfo，再取 LooseString.value（避免双层 Optional 反模式）
