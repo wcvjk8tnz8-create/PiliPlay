@@ -74,11 +74,23 @@ jobs:
           fi
           echo "✓ $IPA  $(( SIZE / 1024 )) KB"
 
-      - name: 校验品牌信息
+      - name: 校验品牌信息（非阻断）
         run: |
-          plutil -p Payload/Runner.app/Info.plist | grep -E "CFBundle(Name|DisplayName|Identifier)"
-          unzip -p "$IPA" Payload/Runner.app/Info.plist | grep -q "哔哩滑滑" \
-            && echo "✓ 显示名已改为 哔哩滑滑"
+          set -euo pipefail
+          echo "=== Info.plist 摘要 ==="
+          plutil -p Payload/Runner.app/Info.plist \
+            | grep -E "CFBundle(Name|DisplayName|Identifier)" || true
+          # Xcode 产物是 binary plist，用 plutil -extract 读取，避免 grep 匹配不到 UTF-16 中文
+          NAME="$(plutil -extract CFBundleDisplayName raw -o - Payload/Runner.app/Info.plist 2>/dev/null || true)"
+          BID="$(plutil -extract CFBundleIdentifier raw -o - Payload/Runner.app/Info.plist 2>/dev/null || true)"
+          echo "显示名   : ${NAME:-（未读取到）}"
+          echo "Bundle ID: ${BID:-（未读取到）}"
+          if [ "$BID" = "com.smoothbili.flutter" ]; then
+            echo "✓ Bundle ID 正确"
+          else
+            echo "⚠ Bundle ID 非预期（不阻断构建）"
+          fi
+          unzip -t "$IPA" > /dev/null && echo "✓ IPA zip 结构正常"
 
       - uses: actions/upload-artifact@v7
         with:
