@@ -1,4 +1,6 @@
 import 'package:PiliPlus/pages/about/view.dart';
+import 'package:PiliPlus/pages/custom_rules/search.dart';
+import 'package:PiliPlus/pages/upload/view.dart';
 import 'package:PiliPlus/pages/setting/ai_setting/view.dart';
 import 'package:PiliPlus/pages/article/view.dart';
 import 'package:PiliPlus/pages/article_list/view.dart';
@@ -183,5 +185,7 @@ class Routes {
     GetPage(name: '/ssWeb', page: () => const MemberSSWeb()),
     GetPage(name: '/memberGuard', page: () => const MemberGuard()),
     GetPage(name: '/bubble', page: () => const BubblePage()),
+    GetPage(name: '/upload', page: () => const UploadPage()),
+    GetPage(name: '/ruleSearch', page: () => const RuleSearchPage()),
   ];
 }

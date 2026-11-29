@@ -92,6 +92,25 @@
   dm_img / 二维码 / 登录 / 凭据 / Hive / 播放器 / 弹幕数据层未改动。
   全部版本、tag、产物文件名改 beta 渠道。
 
+0.1.1-beta：新增两组能力，底层（`lib/http/` B 站接口 / WBI /
+  buvid / bili_ticket / dm_img / 二维码 / 登录 / 凭据 / Hive /
+  播放器 / 弹幕）全部未改动。
+
+  ① 客户端投稿到 B 站：`lib/http/creative_upload.dart`（独立 Dio，
+  官方 Web 投稿流程 preupload → uploads → 分片 PUT → parts 合并 →
+  add/v3，只用当前账号 Cookie 与 csrf）、
+  `lib/pages/upload/view.dart`、`/upload` 路由、关于页入口。
+
+  ② 多源规则执行引擎：新增 `lib/utils/rules/`（rule_model /
+  xpath_mini / jsonpath_mini / rule_http / rule_engine / rule_repo），
+  改写 `lib/pages/custom_rules/view.dart`，新增
+  `lib/pages/custom_rules/search.dart` 与 `chapters.dart`、
+  `/ruleSearch` 路由。Kazumi 规则 JSON 兼容，HTTP + 受限
+  XPath / JSONPath 执行搜索与选集；**不预置任何站点规则**，
+  全部由用户导入，与 Kazumi 官方一致。规则请求与 B 站请求完全隔离。
+
+  版本 beta 渠道 0.1.0.1-beta → 0.1.1-beta。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。

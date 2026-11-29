@@ -2,22 +2,19 @@ import 'dart:convert';
 
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
-import 'package:PiliPlus/utils/storage.dart';
+import 'package:PiliPlus/utils/rules/rule_model.dart';
+import 'package:PiliPlus/utils/rules/rule_repo.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:flutter/services.dart' show Clipboard;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart' hide ListTile;
 
-/// 自定义规则源（Kazumi 规则 JSON 兼容）。
+/// 自定义规则源（Kazumi 规则 JSON 兼容）+ 多源规则执行引擎入口。
 ///
 /// 和 Kazumi 官方一样：**不内置任何站点规则**，全部由用户自己从剪贴板 /
-/// JSON 文件导入。支持单条 JSON、JSON 数组、kazumi:// 链接（可含 base64）。
-/// 字段兼容 Kazumi：api / type / name / version / baseURL / searchURL /
-/// searchList / searchName / searchResult / chapterRoads / chapterResult /
-/// referer / userAgent / usePost / searchMode / chapterMode 等。
-///
-/// 本轮交付的是规则管理 + 格式校验 + 导入导出框架；规则执行（HTTP +
-/// XPath/JSONPath 抓取）不在这一版，页面里如实标注。
+/// JSON 导入。支持单条 JSON、JSON 数组、kazumi:// 链接（可含 base64）。
+/// 引擎已内置：HTTP 请求 + 受限 XPath / JSONPath，搜索 → 选集 → 播放页。
 class CustomRulesPage extends StatefulWidget {
   const CustomRulesPage({super.key});
 
@@ -26,12 +23,16 @@ class CustomRulesPage extends StatefulWidget {
 }
 
 class _CustomRulesPageState extends State<CustomRulesPage> {
-  static const String _storageKey = 'customRules';
-  static const List<String> _required = [
-    'name', 'baseURL', 'searchURL', 'searchList', 'searchName', 'searchResult',
+  static const List<String> _required = <String>[
+    'name',
+    'baseURL',
+    'searchURL',
+    'searchList',
+    'searchName',
+    'searchResult',
   ];
 
-  final List<Map<String, dynamic>> _rules = [];
+  final List<AnimeRule> _rules = <AnimeRule>[];
 
   @override
   void initState() {
@@ -40,34 +41,29 @@ class _CustomRulesPageState extends State<CustomRulesPage> {
   }
 
   void _load() {
-    final raw = GStorage.setting.get(_storageKey);
-    if (raw is String && raw.isNotEmpty) {
-      try {
-        final decoded = jsonDecode(raw);
-        if (decoded is List) {
-          _rules.addAll(
-            decoded.whereType<Map>().map((e) => Map<String, dynamic>.from(e)),
-          );
-        }
-      } catch (_) {}
-    }
+    _rules
+      ..clear()
+      ..addAll(RuleRepo.all());
     if (mounted) setState(() {});
   }
 
-  Future<void> _save() async {
-    await GStorage.setting.put(_storageKey, jsonEncode(_rules));
-  }
-
-  String _validate(Map<String, dynamic> r) {
+  String _validate(AnimeRule r) {
+    final m = r.toMap();
     final missing = <String>[
       for (final k in _required)
-        if ((r[k] ?? '').toString().trim().isEmpty) k,
+        if ((m[k] ?? '').toString().trim().isEmpty) k,
     ];
+    if (r.requiresNewerClient) {
+      return '需要更新客户端（规则 api ${r.api} > 支持 ${AnimeRule.apiLevel}）';
+    }
     if (missing.isEmpty) {
-      return '✓ 格式完整 · api ${r['api'] ?? '1'} · ${r['searchMode'] ?? 'xpath'}';
+      return '✓ 格式完整 · api ${r.api} · ${r.searchMode}';
     }
     return '缺字段：${missing.join('、')}';
   }
+
+  Future<void> _save() =>
+      RuleRepo.save(_rules.map((e) => e.toMap()).toList());
 
   Future<void> _importFromClipboard() async {
     try {
@@ -92,24 +88,26 @@ class _CustomRulesPageState extends State<CustomRulesPage> {
       } catch (_) {}
     }
     final dynamic decoded = jsonDecode(text);
-    final List<dynamic> items = decoded is List ? decoded : <dynamic>[decoded];
+    final List<dynamic> items =
+        decoded is List ? decoded : <dynamic>[decoded];
     var added = 0;
     for (final item in items) {
       if (item is! Map) continue;
-      final rule = Map<String, dynamic>.from(item);
-      final name = (rule['name'] ?? '').toString().trim();
-      if (name.isEmpty) continue;
-      _rules.removeWhere((r) => r['name'] == name);
+      final rule = AnimeRule.fromMap(Map<String, dynamic>.from(item));
+      if (rule.name.trim().isEmpty) continue;
+      _rules.removeWhere((r) => r.name == rule.name);
       _rules.add(rule);
       added++;
     }
     _save();
     setState(() {});
-    SmartDialog.showToast(added > 0 ? '已导入 $added 条规则' : '没有识别到有效规则');
+    SmartDialog.showToast(
+        added > 0 ? '已导入 $added 条规则，立即生效' : '没有识别到有效规则');
   }
 
   void _export() {
-    Utils.copyText(const JsonEncoder.withIndent('  ').convert(_rules));
+    Utils.copyText(const JsonEncoder.withIndent('  ')
+        .convert(_rules.map((e) => e.toMap()).toList()));
     SmartDialog.showToast('规则 JSON 已复制到剪贴板');
   }
 
@@ -117,7 +115,7 @@ class _CustomRulesPageState extends State<CustomRulesPage> {
     _rules.clear();
     await _save();
     setState(() {});
-    SmartDialog.showToast('已清空');
+    SmartDialog.showToast('已清空，立即生效');
   }
 
   @override
@@ -132,13 +130,19 @@ class _CustomRulesPageState extends State<CustomRulesPage> {
             padding: const EdgeInsets.all(16),
             child: Text(
               'Kazumi 规则 JSON 兼容 · 不预置任何站点，规则全部由你自己导入。\n'
-              '支持单条 JSON、JSON 数组、kazumi:// 链接（可含 base64）。\n'
-              '本版提供管理 / 校验 / 导入导出；HTTP + XPath 规则执行引擎未内置。',
+              '引擎已内置：HTTP + 受限 XPath / JSONPath，搜索、选集、取播放页。\n'
+              '支持单条 JSON、JSON 数组、kazumi:// 链接（可含 base64）。',
               style: TextStyle(
-                fontSize: 12,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+                  fontSize: 12,
+                  color: theme.colorScheme.onSurfaceVariant),
             ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.search_outlined),
+            title: const Text('搜索测试（跑规则）'),
+            subtitle: const Text('并发执行全部已导入规则，看搜索 / 选集结果',
+                style: TextStyle(fontSize: 12)),
+            onTap: () => Get.toNamed('/ruleSearch'),
           ),
           ListTile(
             leading: const Icon(Icons.content_paste_outlined),
@@ -160,10 +164,9 @@ class _CustomRulesPageState extends State<CustomRulesPage> {
             Padding(
               padding: const EdgeInsets.all(32),
               child: Center(
-                child: Text(
-                  '还没有规则',
-                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
-                ),
+                child: Text('还没有规则',
+                    style:
+                        TextStyle(color: theme.colorScheme.onSurfaceVariant)),
               ),
             )
           else
@@ -174,19 +177,15 @@ class _CustomRulesPageState extends State<CustomRulesPage> {
     );
   }
 
-  Widget _ruleTile(Map<String, dynamic> rule, int index, ThemeData theme) {
-    final name = (rule['name'] ?? '未命名').toString();
-    final base = (rule['baseURL'] ?? '').toString();
-    final version = (rule['version'] ?? '').toString();
+  Widget _ruleTile(AnimeRule rule, int index, ThemeData theme) {
     return ListTile(
       leading: const Icon(Icons.extension_outlined),
-      title: Text(name),
+      title: Text(rule.name),
       subtitle: Text(
-        '${version.isEmpty ? '' : 'v$version · '}$base\n${_validate(rule)}',
+        '${rule.version.isEmpty ? '' : 'v${rule.version} · '}${rule.baseURL}\n'
+        '${_validate(rule)}',
         style: TextStyle(
-          fontSize: 12,
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
+            fontSize: 12, color: theme.colorScheme.onSurfaceVariant),
       ),
       isThreeLine: true,
       trailing: IconButton(

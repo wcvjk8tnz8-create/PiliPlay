@@ -242,6 +242,13 @@ Commit Hash: ${BuildConfig.commitHash}''',
             ),
           ),
           ListTile(
+            title: const Text('投稿到 B 站'),
+            leading: const Icon(Icons.cloud_upload_outlined),
+            subtitle: const Text('上传本机影片到创作中心，分片上传带进度',
+                style: TextStyle(fontSize: 12)),
+            onTap: () => Get.toNamed('/upload'),
+          ),
+          ListTile(
             title: const Text('自定义规则源'),
             leading: const Icon(Icons.extension_outlined),
             subtitle: const Text('Kazumi 规则 JSON 兼容 · 自己导入，不预置站点',

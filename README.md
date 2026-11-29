@@ -4,6 +4,39 @@
 > 小改 `0.1.0.2-beta` / 大改 `0.1.1-beta` / 超大改 `0.2.0-beta`。
 > 本版**完全回退到 0.1.0 发布点**再做修改，0.2.x 系列全部弃用。
 
+## 0.1.1-beta 新增
+
+### 客户端投稿到 B 站
+
+`关于 → 投稿到 B 站`：选本机影片 → 标题／分区／简介／标签／版权 →
+分片上传 → 提交创作中心。流程是官方 Web 投稿的
+`preupload → uploads 初始化 → 分片 PUT → parts 合并 → add/v3`，
+只使用**当前登录账号自己的 Cookie 与 csrf**，独立 Dio 实例，
+不复用项目的 B 站请求拦截器。进度实时显示，完成后复制链接。
+仍需在 B 站完成审核。
+
+### 多源规则执行引擎（真正跑起来）
+
+上一版只有规则管理页，这一版把 Kazumi 兼容规则**执行**了：
+
+| 文件 | 作用 |
+|---|---|
+| `lib/utils/rules/rule_model.dart` | Kazumi 全部字段（含 `muliSources` 等上游拼写） |
+| `lib/utils/rules/xpath_mini.dart` | 受限 XPath：`//tag` / `/tag` / `tag[n]` / `tag[@attr]` / `text()` / `@href` |
+| `lib/utils/rules/jsonpath_mini.dart` | 受限 JSONPath：`$.data.list[*].title`，禁 `..` 与过滤表达式 |
+| `lib/utils/rules/rule_http.dart` | 独立 Dio、UA / Referer / `@keyword` / `usePost` / 相对链接补齐 |
+| `lib/utils/rules/rule_engine.dart` | `search()` 并发多源、`chapters()` 线路与剧集 |
+| `lib/utils/rules/rule_repo.dart` | Hive 读写，改完即时生效 |
+
+`关于 → 自定义规则源 → 搜索测试` 输入关键词，所有已导入规则并发跑，
+结果按来源展示；点进去解析选集，再交给内置 WebView / 系统播放器
+（Kazumi 同样是「规则只带到播放页，视频嗅探由客户端负责」）。
+
+**不预置任何站点规则**，全部由用户从剪贴板 / JSON / `kazumi://` 导入，
+和 Kazumi 官方一致。规则请求用独立 Dio，绝不把 B 站登录态发给规则站点。
+
+---
+
 ## 这一版做了什么
 
 | 项 | 状态 |
