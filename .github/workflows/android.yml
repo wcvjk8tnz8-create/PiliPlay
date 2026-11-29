@@ -111,7 +111,7 @@ jobs:
             - name: rename
               run: |
                   BETA="$(tr -d '[:space:]' < VERSION)"
-          for file in build/app/outputs/flutter-apk/app-*-release.apk; do
+                  for file in build/app/outputs/flutter-apk/app-*-release.apk; do
                     abi=$(echo "$file" | sed -E 's|.*app-(.*)-release\.apk|\1|')
                     mv "$file" "PiliPlay_android_${BETA}_${abi}.apk"
                   done
