@@ -166,13 +166,13 @@ List<SettingsModel> get styleSettings => [
     defaultVal: true,
     needReboot: true,
   ),
-  const SwitchModel(
+  SwitchModel(
     title: 'MD3样式底栏',
-    subtitle: 'Material You设计规范底栏，关闭可变窄',
+    subtitle: 'Material You设计规范底栏，关闭可变窄；切换即时生效',
     leading: Icon(Icons.design_services_outlined),
     setKey: SettingBoxKey.enableMYBar,
     defaultVal: true,
-    needReboot: true,
+    onChanged: _onNavLayoutChanged,
   ),
   const SwitchModel(
     title: '首页背景渐变',
@@ -182,12 +182,13 @@ List<SettingsModel> get styleSettings => [
     defaultVal: false,
     needReboot: true,
   ),
-  const SwitchModel(
+  SwitchModel(
     title: '悬浮底栏',
+    subtitle: '开启为居中胶囊底栏，关闭为贴底满宽底栏；两种形态都会给内容留出空间，切换即时生效',
     leading: Icon(MdiIcons.soundbar),
     setKey: SettingBoxKey.floatingNavBar,
     defaultVal: false,
-    needReboot: true,
+    onChanged: _onNavLayoutChanged,
   ),
   SwitchModel(
     title: '显示粉丝勋章',

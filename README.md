@@ -4,6 +4,32 @@
 > 小改 `0.1.0.2-beta` / 大改 `0.1.1-beta` / 超大改 `0.2.0-beta`。
 > 本版**完全回退到 0.1.0 发布点**再做修改，0.2.x 系列全部弃用。
 
+## 0.1.2.6-beta：两种底栏形态都给内容腾出空间
+
+`MainLayout` 原本把底栏直接**叠**在 body 之上、body 高度仍是满屏，
+加上 `padding = _padding.copyWith(bottom: 0)` 连底部安全区都没留 ——
+于是列表最后一行、卡片底部会被胶囊或满宽底栏盖住。
+
+这版不猜常量，用 **layout 阶段实测的 `bottomNavSize.height`** 收缩 body：
+
+| 形态 | 避让 | 额外间隙 |
+|---|---|---|
+| 悬浮胶囊底栏（开） | 完整避让实测高度 | **+10px** 呼吸空间；胶囊 `bottomPadding` 8 → 12，离屏幕底边也腾出一点 |
+| 满宽底栏（关，MD3 / BottomNavigationBar） | 完整避让实测高度 | 0，等同标准 Scaffold |
+| 单 tab 无底栏 | 不避让 | 恢复保留 `viewPadding.bottom` |
+
+`MainLayout` 新增 `reserveForBottomNav` / `bottomNavGap`，
+`updateRenderObject` 同步字段，侧边栏路径行为完全不变。
+
+**两个开关改成即时生效**（之前是 `final` 缓存 + `needReboot: true`）：
+`MainController.enableMYBar` / `floatingNavBar` 改为读 `Pref` 的 getter，
+设置项 `onChanged` 触发已有的 `navLayoutTick`，主框架 `Obx` 立即重建。
+切「悬浮底栏」开 / 关不用重启。
+
+底层 `lib/http/`、二维码、登录、播放器、弹幕、Shorts 评论一律不动。
+
+---
+
 ## 0.1.2.5-beta：Shorts 评论区加载不全 / 回复出不来
 
 之前面板只请求一次 `ReplyHttp.replyList(page: 1)`，**没有分页**：

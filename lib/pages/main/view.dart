@@ -157,6 +157,8 @@ class _MainAppState extends PopScopeState<MainApp>
           () => FloatingNavigationBar(
             onDestinationSelected: _mainController.setIndex,
             selectedIndex: _mainController.selectedIndex.value,
+            // 胶囊离屏幕底边也腾出一点空间（默认 8 → 12）。
+            bottomPadding: 12,
             destinations: _mainController.navigationBars
                 .map(
                   (e) => FloatingNavigationDestination(
@@ -350,7 +352,11 @@ class _MainAppState extends PopScopeState<MainApp>
           child: bottomNav,
         );
       }
-      padding = _padding.copyWith(bottom: 0);
+      // 底栏存在时由 MainLayout 按实测高度避让；没有底栏（单 tab）
+      // 则保留系统底部安全区，别让内容贴到 home indicator。
+      padding = _padding.copyWith(
+        bottom: bottomNav == null ? _padding.bottom : 0,
+      );
     } else {
       sideBar = DecoratedBox(
         decoration: BoxDecoration(
@@ -368,6 +374,12 @@ class _MainAppState extends PopScopeState<MainApp>
     final mainLayout = MainLayout(
       sideBar: sideBar,
       bottomNav: bottomNav,
+      // 两种底栏形态都给内容腾出空间：用 layout 阶段实测高度收缩 body。
+      reserveForBottomNav: bottomNav != null,
+      // 悬浮胶囊额外留 10px 呼吸空间；满宽贴底栏完全避开即可。
+      bottomNavGap: bottomNav != null && _mainController.floatingNavBar
+          ? 10.0
+          : 0.0,
       body: Padding(padding: padding, child: child),
     );
     child = Material(

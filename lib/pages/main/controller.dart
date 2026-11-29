@@ -62,8 +62,10 @@ class MainController extends GetxController
   late final RxnString msgUnReadCount = RxnString(null);
   late int lastCheckUnreadAt = 0;
 
-  final enableMYBar = Pref.enableMYBar;
-  final floatingNavBar = Pref.floatingNavBar;
+  // 底栏形态开关改成即时读取：设置 onChanged 会触发 navLayoutTick，
+  // 主框架 Obx 重建时重新读 Pref，不用重启。
+  bool get enableMYBar => Pref.enableMYBar;
+  bool get floatingNavBar => Pref.floatingNavBar;
   final useSideBar = Pref.useSideBar;
   final hideSideBarLabel = Pref.hideSideBarLabel;
   final mainTabBarView = Pref.mainTabBarView;

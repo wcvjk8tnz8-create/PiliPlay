@@ -184,6 +184,19 @@
   `ShortsComments` 构造参数不变，`lib/pages/shorts/item.dart` 未改。
   版本 0.1.2.4-beta → 0.1.2.5-beta。
 
+0.1.2.6-beta：悬浮 / 满宽底栏都给内容腾出空间。
+  `lib/common/widgets/main_layout.dart` 新增 `reserveForBottomNav` /
+  `bottomNavGap` 与对应 `updateRenderObject`，performLayout 用实测
+  `bottomNavSize.height` 收缩 body 高度（侧边栏路径不变）；
+  `lib/pages/main/view.dart` 传入避让参数、把悬浮胶囊
+  `bottomPadding` 由 8 改为 12、单 tab 时保留 `viewPadding.bottom`。
+  `lib/pages/main/controller.dart` 的 `enableMYBar` / `floatingNavBar`
+  由 final 缓存改为读 Pref 的 getter；
+  `lib/pages/setting/models/style_settings.dart` 两者去掉
+  `needReboot`、接 `_onNavLayoutChanged` 即时生效。
+  底层 `lib/http/` 与所有核心模块未改动。
+  版本 0.1.2.5-beta → 0.1.2.6-beta。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。
