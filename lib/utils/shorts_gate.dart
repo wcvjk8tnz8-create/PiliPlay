@@ -11,8 +11,12 @@ import 'package:PiliPlus/utils/storage.dart';
 /// 明确横屏全部丢弃，宁可列表短一点也不放一条横屏进来。
 abstract final class ShortsGate {
   /// 「竖屏视频自动进入 Shorts」开关，改完即时生效，不用重启。
+  ///
+  /// **预设 = false**：保留以前的模式，竖屏视频照常打开普通详情页。
+  /// 只有用户在「Shorts 设置」里主动开启，才会自动切到 Shorts。
+  /// 用户手动改过的值优先，不会被出厂设置覆盖。
   static bool get autoEnabled =>
-      (GStorage.setting.get('autoShortsMode') as bool?) ?? true;
+      (GStorage.setting.get('autoShortsMode') as bool?) ?? false;
 
   static void setAutoEnabled(bool v) {
     GStorage.setting.put('autoShortsMode', v);

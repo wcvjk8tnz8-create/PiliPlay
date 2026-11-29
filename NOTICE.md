@@ -135,6 +135,16 @@
   `view.dart` 改为复用。底层 lib/http/ 依旧零改动，
   三层竖屏白名单保持不变。版本 0.1.2-beta → 0.1.2.1-beta。
 
+0.1.2.2-beta：自动进入 Shorts 预设改为关闭。
+  `lib/utils/shorts_gate.dart` 的 `autoEnabled` 缺省由 `true` 改为 `false`；
+  `assets/settings/default_settings.json` 与
+  `lib/utils/default_settings.dart` 的 fallback 显式增加
+  `"autoShortsMode": false`。`lib/pages/shorts/controller.dart` 的设置面板
+  标出当前二选一状态，`lib/pages/shorts/view.dart` 在空态与加载态补
+  「Shorts 设置」入口，`lib/utils/page_utils.dart` 同步注释。
+  三层竖屏白名单、互动功能与导航配置均未改动。
+  版本 0.1.2.1-beta → 0.1.2.2-beta。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。

@@ -72,7 +72,23 @@ class _ShortsPageState extends State<ShortsPage> {
         if (items.isEmpty) {
           return Center(
             child: _c.loading.value
-                ? const CircularProgressIndicator()
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      const CircularProgressIndicator(),
+                      const SizedBox(height: 14),
+                      const Text('正在筛出竖屏视频…',
+                          style: TextStyle(
+                              color: Colors.white54, fontSize: 12)),
+                      const SizedBox(height: 10),
+                      TextButton.icon(
+                        onPressed: () =>
+                            _c.showSettingsFromItem(context),
+                        icon: const Icon(Icons.tune_outlined, size: 16),
+                        label: const Text('Shorts 设置'),
+                      ),
+                    ],
+                  )
                 : Column(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
@@ -83,7 +99,7 @@ class _ShortsPageState extends State<ShortsPage> {
                           style: TextStyle(color: Colors.white70)),
                       const SizedBox(height: 8),
                       Text(
-                        _c.message.value ?? '正在筛出竖屏视频…',
+                        _c.message.value ?? '暂时没有可确认的竖屏视频',
                         style: const TextStyle(color: Colors.white54),
                         textAlign: TextAlign.center,
                       ),
@@ -91,6 +107,13 @@ class _ShortsPageState extends State<ShortsPage> {
                       FilledButton(
                         onPressed: _c.refresh,
                         child: const Text('换一批'),
+                      ),
+                      const SizedBox(height: 6),
+                      TextButton.icon(
+                        onPressed: () =>
+                            _c.showSettingsFromItem(context),
+                        icon: const Icon(Icons.tune_outlined, size: 16),
+                        label: const Text('Shorts 设置'),
                       ),
                     ],
                   ),

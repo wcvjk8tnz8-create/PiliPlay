@@ -543,7 +543,9 @@ abstract final class PageUtils {
     int? secondRpId,
     bool forceDetail = false,
   }) {
-    // 竖屏视频自动切到 Shorts 模式。
+    // 竖屏视频自动切到 Shorts 模式（**默认关闭**）。
+    // 预设保留以前的模式：未开启时所有竖屏视频照常走普通详情页，
+    // 需用户在「Shorts 设置」里主动开启才自动切。
     // 只有「明确竖屏」（dimension.isVertical / isVerticalFromUri）才切，
     // 未知尺寸一律继续走普通详情页 —— 这是 Shorts 不会刷到横屏的第一道闸。
     if (!forceDetail &&

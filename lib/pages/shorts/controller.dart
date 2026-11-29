@@ -168,16 +168,43 @@ class ShortsController extends GetxController {
                   value: enabled,
                   title: const Text('竖屏视频自动进入 Shorts',
                       style: TextStyle(color: Colors.white)),
-                  subtitle: const Text(
-                    '关闭后竖屏视频仍走普通详情页；设置即时生效',
-                    style: TextStyle(color: Colors.white54, fontSize: 11),
+                  subtitle: Text(
+                    enabled
+                        ? '已开启：点竖屏视频直接进 Shorts 上下滑'
+                        : '预设关闭：竖屏视频仍走普通详情页（以前的模式）',
+                    style: const TextStyle(
+                        color: Colors.white54, fontSize: 11),
                   ),
                   onChanged: (v) {
                     ShortsGate.setAutoEnabled(v);
                     enabled = v;
                     setSheet(() {});
-                    SmartDialog.showToast(v ? '已开启自动切换' : '已关闭自动切换');
+                    SmartDialog.showToast(v
+                        ? '已开启：竖屏自动进入 Shorts'
+                        : '已恢复以前的模式：普通详情页');
                   },
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        enabled
+                            ? Icons.smart_display_outlined
+                            : Icons.history_outlined,
+                        size: 14,
+                        color: Colors.white38,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        enabled
+                            ? '当前：自动进入 Shorts'
+                            : '当前：保留以前的模式（预设）',
+                        style: const TextStyle(
+                            color: Colors.white38, fontSize: 11),
+                      ),
+                    ],
+                  ),
                 ),
                 ListTile(
                   leading: const Icon(Icons.refresh_outlined,

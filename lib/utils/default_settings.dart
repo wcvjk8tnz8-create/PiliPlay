@@ -23,6 +23,7 @@ abstract final class DefaultSettings {
   "appRcmd": true,
   "audioDelayMs": 0,
   "autoAudioOnlyInBackground": false,
+  "autoShortsMode": false,
   "autoClearCache": true,
   "autoPiP": true,
   "autoPlayEnable": true,
