@@ -206,10 +206,16 @@ abstract final class ThemeUtils {
           TargetPlatform.android: Pref.enablePredictiveBack
               ? const PredictiveBackPageTransitionsBuilder()
               : const ZoomPageTransitionsBuilder(),
-          // Cupertino 观感保留 iOS 控件，但二级页面不用带侧滑手势的转场，
-          // 避免误触返回（0.1.0.1-beta 起）。返回统一用顶部按钮 / 系统返回。
-          TargetPlatform.iOS: const ZoomPageTransitionsBuilder(),
-          TargetPlatform.macOS: const ZoomPageTransitionsBuilder(),
+          // 二级页面侧滑返回（0.1.2.3-beta 起预设开启）。
+          // CupertinoPageTransitionsBuilder 内部带 iOS 边缘手势检测器，
+          // 从屏幕左边缘右滑即可关闭二级页面；关掉开关则回到无手势的 Zoom，
+          // 等于 0.1.0.1-beta 那版的行为。
+          TargetPlatform.iOS: Pref.enableSwipeBack
+              ? const CupertinoPageTransitionsBuilder()
+              : const ZoomPageTransitionsBuilder(),
+          TargetPlatform.macOS: Pref.enableSwipeBack
+              ? const CupertinoPageTransitionsBuilder()
+              : const ZoomPageTransitionsBuilder(),
         },
       ),
     );

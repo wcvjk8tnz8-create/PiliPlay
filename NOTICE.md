@@ -145,6 +145,17 @@
   三层竖屏白名单、互动功能与导航配置均未改动。
   版本 0.1.2.1-beta → 0.1.2.2-beta。
 
+0.1.2.3-beta：恢复 iOS / macOS 二级页面侧滑返回。
+  `lib/utils/theme_utils.dart` 的 iOS/macOS `PageTransitionsBuilder` 由
+  `ZoomPageTransitionsBuilder` 改回 `CupertinoPageTransitionsBuilder`
+  （受新增开关控制）；`lib/main.dart` 在 iOS 且动画预设为 native 时
+  将 GetX `defaultTransition` 设为 `Transition.cupertino`。
+  新增 `SettingBoxKey.enableSwipeBack` / `Pref.enableSwipeBack`
+  （预设 true），出厂 JSON 与 Dart fallback 同步，
+  `lib/pages/setting/models/style_settings.dart` 加入可即时生效的开关。
+  `slideDismissReplyPage` 预设仍为 false，未改动。
+  版本 0.1.2.2-beta → 0.1.2.3-beta。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。

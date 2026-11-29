@@ -317,7 +317,13 @@ class MyApp extends StatelessWidget {
       supportedLocales: const [Locale("zh", "CN"), Locale("en", "US")],
       initialRoute: '/',
       getPages: Routes.getPages,
-      defaultTransition: Pref.pageTransition,
+      // iOS 二级页面侧滑返回：native 预设时改用 cupertino 路由，
+      // CupertinoPageRoute 自带边缘手势。开关关闭或用户自选动画时不介入。
+      defaultTransition: (Platform.isIOS &&
+              Pref.enableSwipeBack &&
+              Pref.pageTransition == Transition.native)
+          ? Transition.cupertino
+          : Pref.pageTransition,
       builder: FlutterSmartDialog.init(
         toastBuilder: CustomToast.new,
         loadingBuilder: LoadingWidget.new,

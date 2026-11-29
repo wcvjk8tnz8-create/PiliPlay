@@ -24,6 +24,7 @@ abstract final class DefaultSettings {
   "audioDelayMs": 0,
   "autoAudioOnlyInBackground": false,
   "autoShortsMode": false,
+  "enableSwipeBack": true,
   "autoClearCache": true,
   "autoPiP": true,
   "autoPlayEnable": true,

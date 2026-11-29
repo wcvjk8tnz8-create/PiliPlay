@@ -133,6 +133,15 @@ List<SettingsModel> get styleSettings => [
     getSubtitle: () => '当前：${Pref.pageTransition.name}',
     onTap: _showTransitionDialog,
   ),
+  if (Platform.isIOS || Platform.isMacOS)
+    SwitchModel(
+      title: '二级页面侧滑返回',
+      subtitle: '从屏幕左边缘右滑关闭详情页；关闭则回到以前的无手势模式（即时生效）',
+      leading: const Icon(Icons.swipe_right_alt_outlined),
+      setKey: SettingBoxKey.enableSwipeBack,
+      defaultVal: true,
+      onChanged: _onSwipeBackChanged,
+    ),
   if (Platform.isAndroid)
     const SwitchModel(
       title: '预测性返回动画',
@@ -733,6 +742,16 @@ void _showSpringDialog(BuildContext context, _) {
       ],
     ),
   );
+}
+
+/// 侧滑开关改完立即重建主题并同步 GetX 默认转场，不用重启。
+void _onSwipeBackChanged(bool enabled) {
+  ThemeUtils.applyNow();
+  Get.rootController.defaultTransition = (Platform.isIOS &&
+          enabled &&
+          Pref.pageTransition == Transition.native)
+      ? Transition.cupertino
+      : Pref.pageTransition;
 }
 
 Future<void> _showTransitionDialog(

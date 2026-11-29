@@ -1312,6 +1312,10 @@ abstract final class Pref {
         defaultValue: Transition.native.index,
       )];
 
+  /// 二级页面侧滑返回（iOS / macOS）。预设开启，改完即时生效。
+  static bool get enableSwipeBack =>
+      _setting.get(SettingBoxKey.enableSwipeBack, defaultValue: true);
+
   static bool get enableQuickDouble =>
       _setting.get(SettingBoxKey.enableQuickDouble, defaultValue: true);
 

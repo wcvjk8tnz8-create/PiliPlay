@@ -4,6 +4,27 @@
 > 小改 `0.1.0.2-beta` / 大改 `0.1.1-beta` / 超大改 `0.2.0-beta`。
 > 本版**完全回退到 0.1.0 发布点**再做修改，0.2.x 系列全部弃用。
 
+## 0.1.2.3-beta：恢复二级页面侧滑返回
+
+0.1.0.1-beta 为了满足「预设 Cupertino 但不要侧滑」，把 iOS / macOS 的
+`PageTransitionsBuilder` 换成了 `ZoomPageTransitionsBuilder`。Zoom 不带
+iOS 边缘手势检测器，结果**所有**二级页面都滑不动了。这版修回来：
+
+| 路径 | 修法 |
+|---|---|
+| MaterialPageRoute | iOS/macOS 换回 `CupertinoPageTransitionsBuilder`（官方实现，内含 `_CupertinoBackGestureDetector`） |
+| GetPageRoute | iOS 且动画预设为 native 时，`defaultTransition` 用 `Transition.cupertino`，`CupertinoPageRoute` 自带手势 |
+
+**设置 → 外观 → 二级页面侧滑返回**：预设开启，关掉就回到以前的无手势
+Zoom 模式。改完 `ThemeUtils.applyNow()` + 同步 `Get.rootController
+.defaultTransition`，**即时生效不用重启**（已入栈的页面保持原动画，
+新打开的二级页面立即生效）。
+
+回复页侧滑关闭（`slideDismissReplyPage`）仍按之前要求保持预设 `false`，
+没有擅自打开。底部弹出的评论面板属于 BottomSheet，本来就不走页面侧滑。
+
+---
+
 ## 0.1.2.2-beta：预设保留以前的模式
 
 按反馈把「自动进入 Shorts」改成**设置里的可选项，预设关闭**：
