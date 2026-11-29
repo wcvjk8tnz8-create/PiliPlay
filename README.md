@@ -4,6 +4,31 @@
 > 小改 `0.1.0.2-beta` / 大改 `0.1.1-beta` / 超大改 `0.2.0-beta`。
 > 本版**完全回退到 0.1.0 发布点**再做修改，0.2.x 系列全部弃用。
 
+## 0.1.2.5-beta：Shorts 评论区加载不全 / 回复出不来
+
+之前面板只请求一次 `ReplyHttp.replyList(page: 1)`，**没有分页**：
+未登录走 `/x/v2/reply/wbi/main`，首屏只回少量根评论加
+`pagination_reply.next_offset`，不翻游标就永远只有几条；登录走旧
+`/x/v2/reply`，`pn` 不递增也停在首页。楼中楼则**完全没实现** ——
+`ReplyItemModel.replies` / `rcount` 没渲染，也没调 `replyReplyList`。
+
+这版重写面板（`lib/pages/shorts/comments.dart` 一个文件）：
+
+| 能力 | 做法 |
+|---|---|
+| 根评论全量 | 登录 `pn` 递增、未登录用 `next_offset` 游标；首屏连续补足 ≥20 条，滚到底自动续，另有「加载更多」按钮 |
+| 接口降级 | 旧接口只回几条但总数很大时，自动切到 `/main` 游标接口重拉 |
+| 置顶 / 去重 | `topReplies` 首页合并一次、按 `rpid` 去重，标题显示 `cursor.all_count` |
+| 楼中楼预览 | 主评论自带 `replies` 先本地渲染 3 条，不用等网络 |
+| 全部回复 | 点「查看全部 N 条回复」用 `ReplyHttp.replyReplyList` 分页拉（`page.count` 判结束），自动续页 |
+| 楼中楼回复 | 点某条回复设为 @对象，`replyAdd` 正确带 `root` / `parent`，发完局部刷新 |
+| 排序 | 热度 / 时间一键切换，立即重拉 |
+
+`lib/http/`、WBI、buvid、bili_ticket、dm_img、二维码、登录、Hive、
+播放器、弹幕、下载数据层**一行未动**。构造参数不变，`item.dart` 不用改。
+
+---
+
 ## 0.1.2.4-beta：横屏 / 平板也用图3那种胶囊底栏
 
 竖屏（个人页）是居中悬浮胶囊底栏，一横屏就自动变成左侧边栏 ——

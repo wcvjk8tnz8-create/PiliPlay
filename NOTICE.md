@@ -173,6 +173,17 @@
   仅在本开关关闭时才生效。
   版本 0.1.2.3-beta → 0.1.2.4-beta。
 
+0.1.2.5-beta：修复 Shorts 评论区加载不全 / 回复出不来。
+  重写 `lib/pages/shorts/comments.dart`（唯一改动的代码文件）：
+  根评论按登录 pn / 游客 next_offset 双通道分页，首屏连续补足、
+  滚动自动续页、旧接口少量返回时降级到 `/main` 游标接口；
+  合并 `topReplies`、按 `rpid` 去重、采用 `cursor.all_count`；
+  主评论自带 `replies` 本地预览，点开后由
+  `ReplyHttp.replyReplyList` 分页拉全部楼中楼并支持 @回复；
+  新增热度 / 时间排序切换。`lib/http/` 与所有底层模块未改动，
+  `ShortsComments` 构造参数不变，`lib/pages/shorts/item.dart` 未改。
+  版本 0.1.2.4-beta → 0.1.2.5-beta。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。
