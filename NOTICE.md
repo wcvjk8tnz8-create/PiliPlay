@@ -124,6 +124,17 @@
   不预置任何站点内容，播放与详情请求仍走原有 B 站接口层。
   版本 0.1.1-beta → 0.1.2-beta。
 
+0.1.2.1-beta：Shorts 补齐抖音式基础互动。新增
+  `lib/pages/shorts/interaction.dart`（点赞 / 收藏 / 关注 / 计数，
+  复用现有 VideoHttp / FavHttp 接口）、
+  `lib/pages/shorts/comments.dart`（评论列表 + 发评论，
+  复用 ReplyHttp / VideoHttp.replyAdd）；重写
+  `lib/pages/shorts/item.dart`（单击暂停、双击点赞动画、循环、
+  可拖进度条、长按 2x、静音、作者信息、分享面板、edl:// 音视频合并）；
+  `lib/pages/shorts/controller.dart` 抽出共用设置面板，
+  `view.dart` 改为复用。底层 lib/http/ 依旧零改动，
+  三层竖屏白名单保持不变。版本 0.1.2-beta → 0.1.2.1-beta。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。

@@ -4,7 +4,9 @@ import 'package:PiliPlus/models/home/rcmd/result.dart';
 import 'package:PiliPlus/models/shorts_video.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
 import 'package:PiliPlus/utils/shorts_gate.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shorts 流控制器。
 ///
@@ -143,5 +145,56 @@ class ShortsController extends GetxController {
   void onPageChanged(int i) {
     activeIndex.value = i;
     if (i >= items.length - 2) loadMore();
+  }
+
+  /// 设置面板：页面顶部和单条 item 顶部共用同一份实现。
+  void showSettingsFromItem(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF1A1A1A),
+      builder: (ctx) {
+        bool enabled = ShortsGate.autoEnabled;
+        return StatefulBuilder(
+          builder: (ctx, setSheet) => SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text('Shorts 设置',
+                      style: TextStyle(color: Colors.white, fontSize: 16)),
+                ),
+                SwitchListTile(
+                  value: enabled,
+                  title: const Text('竖屏视频自动进入 Shorts',
+                      style: TextStyle(color: Colors.white)),
+                  subtitle: const Text(
+                    '关闭后竖屏视频仍走普通详情页；设置即时生效',
+                    style: TextStyle(color: Colors.white54, fontSize: 11),
+                  ),
+                  onChanged: (v) {
+                    ShortsGate.setAutoEnabled(v);
+                    enabled = v;
+                    setSheet(() {});
+                    SmartDialog.showToast(v ? '已开启自动切换' : '已关闭自动切换');
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.refresh_outlined,
+                      color: Colors.white70),
+                  title: const Text('换一批（重新筛竖屏）',
+                      style: TextStyle(color: Colors.white)),
+                  onTap: () {
+                    Get.back();
+                    refresh();
+                  },
+                ),
+                const SizedBox(height: 8),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }

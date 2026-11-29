@@ -16,4 +16,4 @@
 - APK：`PiliPlay_android_<VERSION>_<abi>.apk`
 - 关于页：`… · Beta`
 
-当前：**0.1.2-beta**（Shorts 模式；0.1.1-beta 为投稿与规则引擎）。
+当前：**0.1.2.1-beta**（Shorts 补齐抖音互动；0.1.2-beta 为 Shorts 模式，0.1.1-beta 为投稿与规则引擎）。
