@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:PiliPlus/build_config.dart';
+import 'package:PiliPlus/version_info.dart';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -47,8 +48,11 @@ class AboutPage extends StatefulWidget {
 }
 
 class _AboutPageState extends State<AboutPage> {
+  // 0.2.1-beta：显示必须与 VERSION 同源。BuildConfig.versionName 由 CI
+  // 从 pubspec 注入、Android 还会追加 commit hash；旧规则下小改动只动
+  // 第四段与 build 号，三段不跟着变，于是「VERSION 0.2.1 却显示 0.2.0」。
   final currentVersion =
-      '${BuildConfig.versionName}+${BuildConfig.versionCode} · Beta';
+      '${VersionInfo.version} · build ${BuildConfig.versionCode}';
   RxString cacheSize = ''.obs;
 
   late int _pressCount = 0;

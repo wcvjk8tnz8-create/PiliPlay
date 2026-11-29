@@ -1,13 +1,12 @@
 {
-  "version": "0.2.0-beta",
+  "version": "0.2.1-beta",
   "channel": "beta",
   "major": 0,
   "minor": 2,
-  "patch": 0,
-  "small": 0,
-  "platform": "0.2.0+12",
-  "note": "versionCode 继续递增到 12，避免覆盖安装时被判为降级",
-  "iosTag": "ios-v0.2.0-beta",
-  "androidTag": "android-v0.2.0-beta",
+  "patch": 1,
+  "build": 13,
+  "platform": "0.2.1+13",
+  "iosTag": "ios-v0.2.1-beta",
+  "androidTag": "android-v0.2.1-beta",
   "updated": "2026-11-29"
 }

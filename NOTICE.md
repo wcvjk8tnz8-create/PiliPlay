@@ -268,3 +268,19 @@
 16. `scripts/bump.py` 与 `VERSIONING.md` 增加 SwiftUI 工程版本同步。
 
 SwiftUI 前端基于原 Swift 客户端，同样遵守 GPL-3.0 并保留其署名。
+
+
+## 版本规则与显示修复（0.2.1-beta）
+
+新增 `lib/version_info.dart`（由 `scripts/bump.py` 从 `VERSION` 生成）
+与 `scripts/check_version.py`；`lib/pages/about/view.dart` 的版本显示
+由 `BuildConfig.versionName` 改为 `VersionInfo.version`。
+`scripts/bump.py` 重写为三段规则（small 第三段 +1 / major 第二段 +1 /
+huge 1.0.0），取消第四段；`VERSIONING.md` 同步。
+`pubspec.yaml` 的 versionName 现在严格等于 `VERSION` 三段。
+`.github/workflows/ios.yml` 与 `android.yml` 在 `build.ps1` 之前
+插入 `python3 scripts/check_version.py` 一致性校验。
+`lib/scripts/build.ps1` 未改动（它仍给 Android 的
+`BuildConfig.versionName` 追加 commit hash，但该值已不用于显示）。
+底层 `lib/http/`、二维码、登录、播放器、弹幕、快捷导航、
+Kazumi 同步均未改动。版本 0.2.0-beta → 0.2.1-beta（小改）。

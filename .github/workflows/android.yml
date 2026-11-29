@@ -77,6 +77,9 @@ jobs:
                     echo keyPassword='${{ secrets.KEY_PASSWORD }}' >> android/key.properties
                   fi
 
+            - name: 校验版本一致性
+              run: python3 scripts/check_version.py
+
             - name: Set and Extract version
               shell: pwsh
               run: lib/scripts/build.ps1 android

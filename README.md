@@ -1,8 +1,42 @@
-# PiliPlay · 0.1.0.1-beta
+# PiliPlay · 0.2.1-beta
 
 > **Beta 渠道**：所有版本、tag、IPA / APK 文件名都带 `-beta`。
-> 小改 `0.1.0.2-beta` / 大改 `0.1.1-beta` / 超大改 `0.2.0-beta`。
-> 本版**完全回退到 0.1.0 发布点**再做修改，0.2.x 系列全部弃用。
+> 小改 `0.2.2-beta` / 大改 `0.3.0-beta` / 超大改 `1.0.0-beta`。
+> 版本只有三段（第四段已取消），关于页显示与 `VERSION` 同源，由 `scripts/check_version.py` 在 CI 强制校验。
+
+## 0.2.1-beta：版本规则改三段 + 修显示脱节
+
+**新规则**（全部 `-beta`，只有三段）：
+
+| 级别 | 规则 | 从当前起 |
+|---|---|---|
+| 小改 | 第三段 +1 | `0.2.2-beta` |
+| 大改 | 第二段 +1，第三段清零 | `0.3.0-beta` |
+| 超大改 | 第一段 +1，其余清零 | `1.0.0-beta` |
+
+**为什么之前第三位不会变**：关于页原本显示
+`${BuildConfig.versionName}+${BuildConfig.versionCode} · Beta`，而
+`versionName` 由 `lib/scripts/build.ps1` 从 `pubspec.yaml` 注入
+（Android 还会追加 commit hash）。旧规则小改动只加第四段与 build 号，
+`pubspec` 三段长期写死成 `0.1.0`，只有超大改动才改成 `0.2.0` ——
+于是 `VERSION = 0.1.2.7-beta` 时关于页仍显示 `0.1.0`，推到
+`0.2.1.x` 时仍显示 `0.2.0`。不是第四段被吃掉，是**显示源与
+VERSION 脱节**。
+
+现在：
+
+- `lib/version_info.dart` 由 `scripts/bump.py` 从 `VERSION` 生成，
+  关于页改用它 → `0.2.1-beta · build <git count>`
+- `pubspec.yaml` 的 versionName 严格等于 VERSION 三段，build 号单调递增
+- 新增 `scripts/check_version.py`，**双平台 CI 构建前**校验
+  `VERSION / version.json / version_info.dart / pubspec.yaml / 关于页`
+  五处一致，不一致直接失败
+- `scripts/bump.py` 重写为三段规则，`status` 可预览三种下一版
+
+底层 `lib/http/`、二维码、登录、播放器、弹幕、快捷导航、Kazumi
+同步全部未改动。
+
+---
 
 ## 0.2.0-beta：顶栏快捷导航 + 内置 Kazumi + 搜索修卡
 

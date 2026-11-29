@@ -37,6 +37,9 @@ jobs:
           channel: stable
           flutter-version-file: pubspec.yaml
 
+      - name: 校验版本一致性
+        run: python3 scripts/check_version.py
+
       - name: 生成版本信息
         shell: pwsh
         run: lib/scripts/build.ps1
