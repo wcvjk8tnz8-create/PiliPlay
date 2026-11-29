@@ -111,6 +111,19 @@
 
   版本 beta 渠道 0.1.0.1-beta → 0.1.1-beta。
 
+0.1.2-beta：Shorts 模式。新增 `lib/models/shorts_video.dart`、
+  `lib/utils/shorts_gate.dart`（竖屏白名单判定 + 自动开关）、
+  `lib/pages/shorts/controller.dart`（逐条服务端 dimension 确认）、
+  `lib/pages/shorts/view.dart`（竖向 PageView）、
+  `lib/pages/shorts/item.dart`（media_kit 播放 + 运行时尺寸闸）。
+  `lib/utils/page_utils.dart` 的 `toVideoPage` 增加明确竖屏自动切 Shorts
+  与 `forceDetail` 逃生参数；`lib/models/common/nav_bar_config.dart` 末尾
+  追加 `shorts` 导航项（低栏 / 侧边栏 / 抽屉同时出现），
+  `lib/pages/main/controller.dart` 补齐老排序配置并处理新增 switch 分支；
+  `lib/router/app_pages.dart` 增加 `/shorts`，关于页加入口。
+  不预置任何站点内容，播放与详情请求仍走原有 B 站接口层。
+  版本 0.1.1-beta → 0.1.2-beta。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。

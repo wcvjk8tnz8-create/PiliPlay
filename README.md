@@ -4,6 +4,33 @@
 > 小改 `0.1.0.2-beta` / 大改 `0.1.1-beta` / 超大改 `0.2.0-beta`。
 > 本版**完全回退到 0.1.0 发布点**再做修改，0.2.x 系列全部弃用。
 
+## 0.1.2-beta：Shorts 模式
+
+**竖屏视频自动切到 Shorts**；主导航（低栏 / 侧边栏 / 抽屉）新增
+`Shorts` 入口；**保证不会刷到横屏**。
+
+### 三层白名单（不是概率过滤）
+
+| 层 | 位置 | 规则 |
+|---|---|---|
+| ① 入口 | `PageUtils.toVideoPage` | 只有 `Dimension.isVertical` 或 `isVerticalFromUri` **明确**判定竖屏才自动切；未知尺寸继续走普通详情页 |
+| ② 数据 | `ShortsController` + `ShortsGate.confirm` | 列表里每一条都向 `/x/web-interface/wbi/view` 要一次权威 `dimension`，`height > width` 才入列；横屏 / 缺尺寸 / 接口失败 / 非 `av` 卡片全部丢弃 |
+| ③ 渲染 | `ShortsItem._checkRuntime` | 播放器给出 libmpv `dw/dh` 真实显示尺寸后，若 `w > h * 1.15` 立刻踢出列表并自动滑下一条 |
+
+没有「先加进去再说」的路径：任何一条进 Shorts 流的视频都要先被明确证明是竖屏。
+
+### 其它
+
+- 竖向 `PageView` 上下滑，只有当前页播放，切走即释放 Player
+- 播放地址优先 `/x/tv/playurl` 的 `durl`（带音频的 mp4 直链），回退 wbi/playurl 的 dash 视频轨
+- 顶部「设置」里可关掉「竖屏自动进入 Shorts」，**即时生效**
+- 右侧操作：详情页 / 复制链接 / 换一批；支持下拉刷新重新筛
+
+`NavigationBarType` 末尾追加 `shorts`，`MainController.setNavBarConfig` 会把
+新项补进已保存的排序配置，所以老用户也能看到入口。
+
+---
+
 ## 0.1.1-beta 新增
 
 ### 客户端投稿到 B 站

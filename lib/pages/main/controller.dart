@@ -235,6 +235,11 @@ class MainController extends GetxController
       navigationBars = navBarSort
           .map(NavigationBarType.values.elementAt)
           .toList();
+      // 新增的导航项（如 Shorts）要补进老排序配置，否则已保存过排序的
+      // 用户永远看不到新入口。
+      for (final type in NavigationBarType.values) {
+        if (!navigationBars.contains(type)) navigationBars.add(type);
+      }
     }
     this.navigationBars = navigationBars;
     final defPage = Pref.defaultHomePage;
@@ -332,6 +337,8 @@ class MainController extends GetxController
             case NavigationBarType.mine:
               Get.putOrFind(MineController.new).onRefresh();
               break;
+            case NavigationBarType.shorts:
+              break;
           }
         },
       );
@@ -345,6 +352,8 @@ class MainController extends GetxController
           break;
         case NavigationBarType.mine:
           Get.putOrFind(MineController.new).toTopOrRefresh();
+          break;
+        case NavigationBarType.shorts:
           break;
       }
     }
@@ -361,6 +370,8 @@ class MainController extends GetxController
         break;
       case NavigationBarType.mine:
         Get.putOrFind(MineController.new).toTopAndRefresh();
+        break;
+      case NavigationBarType.shorts:
         break;
     }
   }

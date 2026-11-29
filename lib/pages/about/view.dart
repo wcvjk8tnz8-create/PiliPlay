@@ -242,6 +242,13 @@ Commit Hash: ${BuildConfig.commitHash}''',
             ),
           ),
           ListTile(
+            title: const Text('Shorts 模式'),
+            leading: const Icon(Icons.smart_display_outlined),
+            subtitle: const Text('只刷竖屏 · 上下滑 · 横屏会被自动拦下',
+                style: TextStyle(fontSize: 12)),
+            onTap: () => Get.toNamed('/shorts'),
+          ),
+          ListTile(
             title: const Text('投稿到 B 站'),
             leading: const Icon(Icons.cloud_upload_outlined),
             subtitle: const Text('上传本机影片到创作中心，分片上传带进度',

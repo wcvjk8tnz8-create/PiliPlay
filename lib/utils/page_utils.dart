@@ -1,3 +1,5 @@
+import 'package:PiliPlus/pages/shorts/view.dart';
+import 'package:PiliPlus/utils/shorts_gate.dart';
 import 'dart:math';
 
 import 'package:PiliPlus/common/widgets/fractionally_sized_box.dart';
@@ -539,7 +541,28 @@ abstract final class PageUtils {
     Dimension? dimension,
     int? rootRpId,
     int? secondRpId,
+    bool forceDetail = false,
   }) {
+    // 竖屏视频自动切到 Shorts 模式。
+    // 只有「明确竖屏」（dimension.isVertical / isVerticalFromUri）才切，
+    // 未知尺寸一律继续走普通详情页 —— 这是 Shorts 不会刷到横屏的第一道闸。
+    if (!forceDetail &&
+        videoType == VideoType.ugc &&
+        (dimension?.isVertical ?? isVertical) &&
+        ShortsGate.autoEnabled) {
+      final String? targetBvid = bvid ?? (aid == null ? null : IdUtils.av2bv(aid));
+      if (targetBvid != null) {
+        Get.to<void>(
+          () => ShortsPage(
+            initialBvid: targetBvid,
+            initialAid: aid ?? IdUtils.bv2av(targetBvid),
+            initialTitle: title,
+            initialCover: cover,
+          ),
+        );
+        return null;
+      }
+    }
     final arguments = {
       'aid': aid ?? IdUtils.bv2av(bvid!),
       'bvid': bvid ?? IdUtils.av2bv(aid!),

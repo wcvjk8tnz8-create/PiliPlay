@@ -1,3 +1,4 @@
+import 'package:PiliPlus/pages/shorts/view.dart';
 import 'package:PiliPlus/pages/about/view.dart';
 import 'package:PiliPlus/pages/custom_rules/search.dart';
 import 'package:PiliPlus/pages/upload/view.dart';
@@ -187,5 +188,6 @@ class Routes {
     GetPage(name: '/bubble', page: () => const BubblePage()),
     GetPage(name: '/upload', page: () => const UploadPage()),
     GetPage(name: '/ruleSearch', page: () => const RuleSearchPage()),
+    GetPage(name: '/shorts', page: () => const ShortsPage()),
   ];
 }
