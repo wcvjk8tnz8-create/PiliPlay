@@ -222,7 +222,7 @@ SnapAny 两条路径：网页版 `https://snapany.com/zh/bilibili`（复制链�
 SwiftUI 版已补齐 **21 项功能**（完整矩阵见
 `ios-swiftui/PiliPlay/Resources/Data/feature_matrix.json`）：直播、番剧与国创、
 双语字幕、弹幕屏蔽规则、推荐过滤、应用内离线缓存（分P批量/断点/字幕弹幕）、
-中英双字体、推荐设置预设、外链兼容卡片、稍后再看、18 个排行分区、
+中英双字体、推荐设置预设、外链兼容卡片、稍后再看、17 个排行分区、
 功能总览页等。`我的 → 全部功能` 一页直达所有入口。
 
 **Core 零改动**：`ios-swiftui/PiliPlay/Core/` 全部文件、
