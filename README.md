@@ -19,7 +19,8 @@
 | 单 tab 无底栏 | 不避让 | 恢复保留 `viewPadding.bottom` |
 
 `MainLayout` 新增 `reserveForBottomNav` / `bottomNavGap`，
-`updateRenderObject` 同步字段，侧边栏路径行为完全不变。
+`updateRenderObject` 用 `covariant _RenderMainLayout` 同步字段（父类参数
+是 slotted mixin 类型而非 `RenderObject`），侧边栏路径行为完全不变。
 
 **两个开关改成即时生效**（之前是 `final` 缓存 + `needReboot: true`）：
 `MainController.enableMYBar` / `floatingNavBar` 改为读 `Pref` 的 getter，

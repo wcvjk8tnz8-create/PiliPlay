@@ -51,9 +51,12 @@ class MainLayout
   }
 
   @override
-  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+  void updateRenderObject(
+    BuildContext context,
+    covariant _RenderMainLayout renderObject,
+  ) {
     super.updateRenderObject(context, renderObject);
-    (renderObject as _RenderMainLayout)
+    renderObject
       ..reserveForBottomNav = reserveForBottomNav
       ..bottomNavGap = bottomNavGap;
   }

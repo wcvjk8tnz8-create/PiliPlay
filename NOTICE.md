@@ -197,6 +197,10 @@
   底层 `lib/http/` 与所有核心模块未改动。
   版本 0.1.2.5-beta → 0.1.2.6-beta。
 
+  构建修复：`SlottedMultiChildRenderObjectWidget.updateRenderObject`
+  的参数是 `SlottedContainerRenderObjectMixin<MainType, RenderBox>`
+  而非 `RenderObject`，改用 `covariant _RenderMainLayout` 以匹配父类签名。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。
