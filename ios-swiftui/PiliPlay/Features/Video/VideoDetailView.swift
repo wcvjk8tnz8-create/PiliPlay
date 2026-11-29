@@ -37,17 +37,18 @@ struct VideoDetailView: View {
                         Task { await loadPlayback(cid: selectedCid, quality: q) }
                     },
                     onProgress: { sec in
-                        currentTime = sec
+                        currentTime = Double(sec)
                         guard credentials.isLogin, selectedCid > 0 else { return }
                         Task { try? await BiliService.heartbeat(bvid: bvid, cid: selectedCid, progress: sec) }
                     }
                 )
                 .background(Color.black)
                 .overlay(alignment: .bottom) {
-                    let pair = SubtitleEngine.shared.merge(
-                        chinese: zhCues, english: enCues, at: currentTime
+                    SubtitleOverlay(
+                        chineseCues: zhCues,
+                        englishCues: enCues,
+                        time: currentTime
                     )
-                    SubtitleOverlay(chinese: pair.0, english: pair.1)
                 }
 
                 if playLoading {
@@ -92,7 +93,31 @@ struct VideoDetailView: View {
             }
         }
         .task { await load() }
-        .task(id: selectedCid) { await loadSubtitles() }
+        .task(id: selectedCid) {
+            guard selectedCid > 0,
+                  SettingsStore.bool(SettingsStore.subtitleEnabled) else {
+                zhCues = []
+                enCues = []
+                return
+            }
+            let tracks = await BiliService.subtitleTracks(bvid: bvid, cid: selectedCid)
+            let zhLan = SettingsStore.string(SettingsStore.subtitleChinese)
+            let enLan = SettingsStore.string(SettingsStore.subtitleEnglish)
+            if let zh = tracks.first(where: {
+                $0.lan.contains(zhLan) || $0.lanDoc.contains("中文")
+            }) {
+                zhCues = await SubtitleEngine.shared.load(track: zh)
+            } else {
+                zhCues = []
+            }
+            if let en = tracks.first(where: {
+                $0.lan.contains(enLan) || $0.lanDoc.contains("English")
+            }) {
+                enCues = await SubtitleEngine.shared.load(track: en)
+            } else {
+                enCues = []
+            }
+        }
         .refreshable { await load() }
         .sheet(isPresented: $showLogin) {
             LoginView().environmentObject(credentials)
@@ -385,22 +410,4 @@ struct CommentRow: View {
             }
         }
     }
-
-    private func loadSubtitles() async {
-        guard selectedCid > 0, SettingsStore.bool(SettingsStore.subtitleEnabled) else {
-            zhCues = []
-            enCues = []
-            return
-        }
-        let tracks = await BiliService.subtitleTracks(bvid: bvid, cid: selectedCid)
-        let zhLan = SettingsStore.string(SettingsStore.subtitleChinese)
-        let enLan = SettingsStore.string(SettingsStore.subtitleEnglish)
-        if let zh = tracks.first(where: { $0.lan.contains(zhLan) || $0.lanDoc.contains("中文") }) {
-            zhCues = await SubtitleEngine.shared.load(track: zh)
-        }
-        if let en = tracks.first(where: { $0.lan.contains(enLan) || $0.lanDoc.contains("English") }) {
-            enCues = await SubtitleEngine.shared.load(track: en)
-        }
-    }
-
 }
