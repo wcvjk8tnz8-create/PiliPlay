@@ -14,13 +14,15 @@ import 'package:material_ui/material_ui.dart' hide ListTile;
 /// 顶栏「快捷导航」：0.2.0-beta 起从「关于」搬过来的 7 个高频入口。
 ///
 /// 全部行为与原来的关于页一字不差，只是位置换了；关于页不再重复列。
-void showQuickNav() {
-  Get.bottomSheet(
-    const QuickNavSheet(),
+void showQuickNav(BuildContext context) {
+  showModalBottomSheet<void>(
+    context: context,
     isScrollControlled: true,
+    backgroundColor: Theme.of(context).colorScheme.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
     ),
+    builder: (_) => const QuickNavSheet(),
   );
 }
 

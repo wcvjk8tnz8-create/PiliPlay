@@ -231,6 +231,10 @@
   底层 `lib/http/`、二维码、登录、播放器、弹幕、Shorts 评论均未改动。
   版本 0.1.2.7-beta → 0.2.0-beta（超大改动）。
 
+  构建修复：本仓库的 GetX 版本没有 `Get.bottomSheet`，
+  快捷导航改用项目通用的 `showModalBottomSheet`（material_ui 导出），
+  签名带 BuildContext，两个调用点改为 `() => showQuickNav(context)`。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。

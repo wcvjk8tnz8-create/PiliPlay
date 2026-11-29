@@ -191,7 +191,7 @@ Commit Hash: ${BuildConfig.commitHash}''',
             subtitle: Text(Constants.upstreamCodeUrl, style: subTitleStyle),
           ),
           ListTile(
-            onTap: showQuickNav,
+            onTap: () => showQuickNav(context),
             leading: const Icon(Icons.apps_outlined),
             title: const Text('快捷导航'),
             subtitle: const Text('赞助 / 搜寻记录 / Shorts / 投稿 / 规则源 / 字体 / 恢复预设',

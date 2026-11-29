@@ -218,7 +218,7 @@ class _HomePageState extends CommonPageState<HomePage>
           _iconBtn(
             tooltip: '快捷导航',
             icon: Icons.apps_outlined,
-            onPressed: showQuickNav,
+            onPressed: () => showQuickNav(context),
           ),
         ],
       );
