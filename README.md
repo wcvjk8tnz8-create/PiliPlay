@@ -168,12 +168,12 @@ guest 调 openURL
 
 ## 版本
 
-当前版本 **0.2.1.1**（完整记录见 [`VERSIONING.md`](VERSIONING.md)）。
+当前版本 **0.1.0**（完整记录见 [`VERSIONING.md`](VERSIONING.md)）。
 
 ```bash
 python3 scripts/bump.py small    # 小改动 → 0.0.1.1
 python3 scripts/bump.py major    # 大改动 → 0.0.2
-python3 scripts/bump.py huge     # 超大改动 → 0.3.0
+python3 scripts/bump.py huge     # 超大改动 → 0.1.0
 ```
 
 版本机制只作用于 `PiliPlay`；`smoothbili` Web 仓库已废弃归档，不再参与迭代。
@@ -182,73 +182,27 @@ python3 scripts/bump.py huge     # 超大改动 → 0.3.0
 
 > **注意**：`smoothbili` Web 仓库已废弃归档，本项目是唯一活跃仓库。
 
-## 0.2.1.1 修复：开屏白屏
+## iOS 视觉风格（仍是同一套 Flutter）
 
-0.2.1 装起来开屏只剩一片暗紫渐变、状态栏在但没有任何内容（用户实机截图确认）。
-根因是 `LiquidGlassShell` 两处错误叠加：
+**iOS 和 Android 共用一份 Flutter 代码库**，没有第二个原生前端。
+区别只在**视图层的 ThemeData**：
 
-1. `LiquidGlassBackgroundPainter` 的 base 是**不透明**深紫线性渐变，
-   却被当作「极淡光泽」用 `Positioned.fill` 叠在内容最上层，`intensity`
-   只影响彩色光晕、不影响 base → 页面被完全盖住。
-2. `Stack` 默认 `StackFit.loose`，`child`（Navigator）是唯一非定位子组件，
-   拿到松弛约束而塌陷 —— builder 里套 Stack 的经典白屏坑。
-
-**修法**：改成 `CustomPaint(painter: ..., child: ...)`，painter 天然画在
-child 下面、约束原样透传，只画一层底（Scaffold 背景已透明，渐变自然透出）。
-另加应急开关 `--dart-define=PILIPLAY_NO_GLASS=true`，万一视图层再出问题，
-无需进 UI 关设置即可快速出包。
-
-> 0.2.1 的 IPA / APK 请直接弃用，装 0.2.1.1。
-
-## 单前端（0.2.1）：Flutter + 液态玻璃
-
-| 平台 | 前端 | 构建 |
-|---|---|---|
-| **iOS** | **Flutter** | `ios.yml`（`flutter build ios`） |
-| **Android** | Flutter | `android.yml` |
-
-### 为什么弃用原生 SwiftUI 版
-
-0.2.0 交付的 `ios-swiftui/` 原生工程**一直取不到登录 Cookie**：
-B 站新版把 `SESSDATA` / `DedeUserID` 放在扫码轮询响应的
-`Set-Cookie` 头里，而那份 SwiftUI 实现只解析了 `data.url` 的查询参数，
-且用 `URLSession` 时没有把响应头带回解析层。Flutter 上游已正确合并
-两条通道，登录一直正常。
-
-**0.2.1 起 iOS 改回 Flutter，`ios-swiftui/` 目录已从交付中移除。**
-二维码、WBI、buvid 激活、bili_ticket、dm_img、登录与凭据全部沿用
-Flutter 上游，未做任何改动。
-
-### 液态玻璃（Liquid Glass）观感
-
-按用户给的 CSS 规范逐项复刻，**仍是 Flutter**：
-
-| CSS | Flutter 实现 |
+| 平台 | 观感 |
 |---|---|
-| `.bg` 四团 radial-gradient + linear(160deg) | `LiquidGlassBackgroundPainter` |
-| `backdrop-filter: blur(1.5px)` | `BackdropFilter(ImageFilter.blur)` |
-| `saturate(170%) brightness(1.08)` | 白色玻璃渐变 + 折射高光近似（BackdropFilter 只直接暴露 blur） |
-| `feTurbulence` + `feDisplacementMap` | `LiquidDistortionPainter`：确定性噪声颗粒 + 正弦扰动高光带 |
-| `.glass::after` 内阴影 / 高光 | `LiquidGlassSurfacePainter`：两处径向高光 + 1px 内圈描边 |
-| 圆形玻璃球 | `LiquidGlassOrb` |
-| 顶部胶囊标签栏 | `LiquidGlassCapsuleBar` |
+| iOS | SwiftUI 风格（磨砂导航栏、连续圆角分组、无墨水波纹、胶囊按钮、细分隔线） |
+| Android | 保持原有 Material / Flutter 观感 |
 
-实现文件：
-`lib/common/style/liquid_glass.dart`（组件）、
-`lib/common/style/liquid_glass_style.dart`（ThemeData）、
-`lib/main.dart` 的 `LiquidGlassShell`（全局渐变底 + 折射层）。
+实现位于 `lib/common/style/swiftui_style.dart`（ThemeData 二次整形）与
+`lib/common/widgets/swiftui/sections.dart`（可选的大标题 / 分组 / 行组件），
+由 `ThemeUtils.getThemeData` 在返回前调用。`关于 → SwiftUI 风格界面` 可手动切换，
+默认 iOS 开启、Android 关闭。
 
-**关于页 →「液态玻璃界面」**可即时开关，下方有玻璃球 + 胶囊栏预览。
-默认 iOS 开启、Android 关闭（Android 可手动打开）。
-仅视图层改动，接口 / 登录 / 二维码 / 播放器 / 数据层不受影响。
+**明确未改动**：`lib/http/`、WBI 签名、buvid 激活、bili_ticket、dm_img、
+`lib/pages/login/` 与二维码、`lib/utils/accounts*`、播放器 / 弹幕数据层、
+Hive 结构与设置导入兼容层。二维码与登录流程保持上游 PiliNara / PiliPlus 原样。
 
-### 下载 = 直接到本机（SnapAny）
-
-「下载到本机」通过 SnapAny 网页版或官方 REST API 把 MP4 存到设备文件；
-「离线缓存（应用内）」是另一项功能，两条独立、不再混用。
-Key 由用户自己在 `platform.snapany.com` 创建，只存本机。
-不伪造登录态、不绕过会员鉴权与计费。
-
+> 更正：先前一度加入了独立的 `ios-swiftui/` 原生工程并切换了 iOS 构建链，
+> 那不是本项目的方向，已移除；iOS 出包恢复为 `flutter build ios`。
 
 ## 主题色
 

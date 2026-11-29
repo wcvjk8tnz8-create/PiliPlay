@@ -93,37 +93,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   final Rx<DataStatus> dataStatus = Rx(.none);
 
-  /// 换片期间遮挡旧帧的视图层信号。
-  ///
-  /// 复用同一个 Player / VideoController 换片时，纹理里仍留着上一个视频的
-  /// 最后一帧，新片首帧解码出来之前会一直显示旧画面（"切换视频短暂显示
-  /// 上一个视频"）。[SimpleVideo] 监听这个 notifier，在被遮挡时仍挂载
-  /// Texture（保证原生 VideoOutput.Resize 链不断），只是盖一层不透明底色。
-  final ValueNotifier<bool> frameMasked = ValueNotifier<bool>(false);
-  Timer? _frameMaskTimer;
-  bool _frameMaskReady = false;
-
-  void _beginFrameMask() {
-    _frameMaskReady = false;
-    frameMasked.value = true;
-    _frameMaskTimer?.cancel();
-    // 兜底：videoParams 若始终不来（纯音频 / 异常），也不能永久遮住画面。
-    _frameMaskTimer = Timer(const Duration(seconds: 6), _endFrameMask);
-  }
-
-  void _markOpenStarted() {
-    // player.open() 之后才允许解除遮挡，避免换片前旧流残留的
-    // videoParams 事件提前把遮挡撤掉。
-    _frameMaskReady = true;
-  }
-
-  void _endFrameMask() {
-    _frameMaskTimer?.cancel();
-    _frameMaskTimer = null;
-    _frameMaskReady = false;
-    if (frameMasked.value) frameMasked.value = false;
-  }
-
   Duration? seekToPos;
   bool hasToasted = false;
   final RxBool isSeeking = false.obs;
@@ -1097,8 +1066,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       _autoPlay = autoplay;
       // 初始化数据加载状态
       dataStatus.value = DataStatus.loading;
-      // 换视频 / 换P：先盖住上一视频的残留帧
-      _beginFrameMask();
       // 初始化全屏方向
       _isVertical = isVertical ?? false;
       _aid = aid;
@@ -1159,7 +1126,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       onInit?.call();
     } catch (err, stackTrace) {
       dataStatus.value = DataStatus.error;
-      _endFrameMask();
       if (kDebugMode) {
         debugPrint(stackTrace.toString());
         debugPrint('plPlayer err:  $err');
@@ -1346,7 +1312,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       ),
       play: false,
     );
-    _markOpenStarted();
     applyVideoPictureParameters(player);
   }
 
@@ -1489,16 +1454,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       stream.duration.listen((Duration duration) {
         updateDuration(duration);
         _updateIOSPip();
-      }),
-      // 新片首帧参数到达 = 可以露出画面了
-      stream.videoParams.listen((params) {
-        if (_frameMaskReady && frameMasked.value) {
-          final num w = params.dw ?? params.w ?? 0;
-          final num h = params.dh ?? params.h ?? 0;
-          if (w > 0 && h > 0) {
-            _endFrameMask();
-          }
-        }
       }),
       stream.buffer.listen((Duration buffer) {
         buffered.value = buffer.inSeconds;
@@ -2672,8 +2627,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   void dispose() {
-    _frameMaskTimer?.cancel();
-    _frameMaskTimer = null;
     _cancelAutoAudioOnlyTimer();
     _interruptAutoAudioRestore();
     _autoAudioState = AutoAudioOnlyState.idle;

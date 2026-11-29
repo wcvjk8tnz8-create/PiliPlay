@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:PiliPlus/common/style/liquid_glass.dart';
-
 /// SwiftUI 观感的可复用组件。
 ///
 /// 这些是**可选**组件，供页面逐步采用；全局观感由
@@ -94,9 +92,12 @@ class SwiftUIGroupedSection extends StatelessWidget {
                 ),
               ),
             ),
-          LiquidGlassSurface(
-            radius: 14,
-            padding: const EdgeInsets.symmetric(vertical: 4),
+          Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(14),
+            ),
             child: Column(children: rows),
           ),
         ],

@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:PiliPlus/build_config.dart';
 import 'package:PiliPlus/common/constants.dart';
-import 'package:PiliPlus/common/style/liquid_glass.dart';
 import 'package:PiliPlus/common/widgets/back_detector.dart';
 import 'package:PiliPlus/common/widgets/custom_toast.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
@@ -386,12 +385,9 @@ class MyApp extends StatelessWidget {
         child: child!,
       );
     }
-    return LiquidGlassShell(
-      enabled: Pref.swiftUIStyle,
-      child: BackDetector(
-        onBack: _onBack,
-        child: child,
-      ),
+    return BackDetector(
+      onBack: _onBack,
+      child: child,
     );
   }
 

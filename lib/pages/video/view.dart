@@ -32,7 +32,6 @@ import 'package:PiliPlus/pages/danmaku/view.dart';
 import 'package:PiliPlus/pages/episode_panel/view.dart';
 import 'package:PiliPlus/pages/video/ai_conclusion/view.dart';
 import 'package:PiliPlus/pages/video/controller.dart';
-import 'package:PiliPlus/pages/video/device_download_sheet.dart';
 import 'package:PiliPlus/pages/video/introduction/local/controller.dart';
 import 'package:PiliPlus/pages/video/introduction/local/view.dart';
 import 'package:PiliPlus/pages/video/introduction/pgc/controller.dart';
@@ -1415,29 +1414,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
               Center(child: playBtn),
               Align(
                 alignment: .centerRight,
-                child: Row(
-                  mainAxisSize: .min,
-                  children: [
-                    if (!videoDetailController.isFileSource)
-                      SizedBox(
-                        width: 42,
-                        height: 34,
-                        child: IconButton(
-                          tooltip: '下载到本机',
-                          style: const ButtonStyle(
-                            padding: WidgetStatePropertyAll(EdgeInsets.zero),
-                          ),
-                          icon: Icon(
-                            Icons.download,
-                            size: 20,
-                            color: colorScheme.onSurface,
-                          ),
-                          onPressed: () => showDeviceDownloadSheet(this.context, videoDetailController.bvid),
-                        ),
-                      ),
-                    videoDetailController.playedTime == null
-                        ? _moreBtn(colorScheme.onSurface)
-                        : SizedBox(
+                child: videoDetailController.playedTime == null
+                    ? _moreBtn(colorScheme.onSurface)
+                    : SizedBox(
                         width: 42,
                         height: 34,
                         child: IconButton(
@@ -1456,8 +1435,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                           ),
                         ),
                       ),
-                  ],
-                ),
               ),
             ],
           ),
@@ -1905,26 +1882,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                   ),
                 ),
                 const Spacer(),
-                if (!videoDetailController.isFileSource)
-                  SizedBox(
-                    width: 42,
-                    height: 34,
-                    child: IconButton(
-                      tooltip: '下载到本机',
-                      style: const ButtonStyle(
-                        padding: WidgetStatePropertyAll(EdgeInsets.zero),
-                      ),
-                      icon: const Icon(
-                        Icons.download,
-                        size: 20,
-                        color: Colors.white,
-                        shadows: [
-                          Shadow(blurRadius: 1.5, color: Colors.black),
-                        ],
-                      ),
-                      onPressed: () => showDeviceDownloadSheet(this.context, videoDetailController.bvid),
-                    ),
-                  ),
                 _moreBtn(
                   Colors.white,
                   shadows: const [
@@ -1966,16 +1923,11 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
           onTap: () => videoDetailController.showNoteList(context),
           child: const Text('查看笔记'),
         ),
-      if (!videoDetailController.isFileSource) ...[
-        PopupMenuItem(
-          onTap: () => showDeviceDownloadSheet(this.context, videoDetailController.bvid),
-          child: const Text('下载到本机（SnapAny）'),
-        ),
+      if (!videoDetailController.isFileSource)
         PopupMenuItem(
           onTap: () => videoDetailController.onDownload(this.context),
-          child: const Text('离线缓存（应用内）'),
+          child: const Text('缓存视频'),
         ),
-      ],
       if (videoDetailController.cover.value.isNotEmpty)
         PopupMenuItem(
           onTap: () =>

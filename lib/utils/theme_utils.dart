@@ -1,5 +1,5 @@
 import 'package:PiliPlus/common/style.dart';
-import 'package:PiliPlus/common/style/liquid_glass_style.dart';
+import 'package:PiliPlus/common/style/swiftui_style.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoThemeData;
@@ -207,11 +207,10 @@ abstract final class ThemeUtils {
         },
       ),
     );
-    // 液态玻璃观感只作用在 ThemeData（视图层）；接口 / 登录 / 二维码 /
+    // SwiftUI 观感只作用在 ThemeData（视图层）；接口 / 登录 / 二维码 /
     // 播放器 / 数据层完全不经过这里。默认仅 iOS 启用，Android 保持原样。
-    // 开关沿用 'swiftUIStyle' 键，避免改动设置导入兼容层。
     final styledTheme = Pref.swiftUIStyle
-        ? LiquidGlassStyle.apply(theme)
+        ? SwiftUIStyle.apply(theme)
         : theme;
     if (isDark && Pref.isPureBlackTheme) {
       return darkenTheme(styledTheme);

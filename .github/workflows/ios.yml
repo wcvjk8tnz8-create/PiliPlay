@@ -1,9 +1,7 @@
-name: PiliPlay · iOS (Flutter · 液态玻璃)
+name: PiliPlay · iOS
 
-# 0.2.1：iOS 交付**改回 Flutter**（原生 SwiftUI 版一直取不到登录 Cookie，
-# B 站新版把凭据放在 Set-Cookie 响应头，SwiftUI 的 URLSession 路径没解析头；
-# Flutter 上游已处理）。整套 Flutter UI 魔改成液态玻璃，仍是 Flutter。
-# 基于 PiliNara 的 iOS 出包流程，产出未签名 IPA；公开仓库 macOS runner 免费。
+# 基于 PiliNara 的 iOS 出包流程，产出未签名 IPA。
+# 公开仓库用 macOS runner 免费；无需 Apple Developer 账号。
 
 on:
   workflow_dispatch:
@@ -124,44 +122,23 @@ jobs:
           set -euo pipefail
           V="$version"
           TAG="${GITHUB_REF##*/}"
-          # dispatch 时用 VERSION 的**完整四段**派生 tag。
-          # 不能用 ${V%%+*} —— 那是三段，小改动 0.2.1.1 会退化成
-          # ios-v0.2.1 覆盖上一版 Release。
-          if [[ "$TAG" != ios-v* ]]; then
-            SEM="$(tr -d '[:space:]' < VERSION)"
-            TAG="ios-v${SEM}"
-          fi
+          # dispatch 时用 pubspec 版本号派生语义化 tag（2.2.0+6238 → ios-v0.0.1）
+          [[ "$TAG" == ios-v* ]] || TAG="ios-v${V%%+*}"
           IPA="$IPA"
           NOTES=$(cat <<EOF
-          ## PiliPlay iOS · 液态玻璃（Flutter）
+          ## PiliPlay iOS
 
-          **iOS 交付已改回 Flutter**。原生 SwiftUI 版存在登录 Cookie
-          取不到的问题（B 站新版凭据在 Set-Cookie 响应头），本版不再提供。
-
-          **0.2.1.1 修复开屏白屏**：0.2.1 的 LiquidGlassShell 把不透明
-          渐变叠在页面之上，且 Stack 的 loose constraints 让 Navigator
-          塌陷，导致开屏只剩暗紫渐变、无任何内容。本版改用
-          CustomPaint(painter, child)，背景在下、内容在上、约束原样透传。
-          整套 Flutter 界面按 Liquid Glass 规范重做：彩色径向渐变底、
-          backdrop blur + 增艳提亮、液体折射（湍流噪声 + 位移高光）、
-          内发光与 1px 高光边、玻璃胶囊与圆形玻璃球。
-
-          接口 / WBI / buvid / bili_ticket / dm_img / 二维码 / 登录 /
-          凭据 / 播放器 / 弹幕数据层**全部未改动**。
+          基于 PiliNara（PiliPlus 增强分支）定制，**无广告 · 不追踪 · 非盈利**。
 
           ### 安装（无需付费开发者账号）
-          1. 下载 `PiliPlay_ios_*.ipa`
+          1. 下载 \`PiliPlay_ios_*.ipa\`
           2. 用 AltStore / SideStore / Sideloadly 配合自己的 Apple ID 签名安装
           3. iOS 16+ 开启「开发者模式」，在「VPN 与设备管理」信任证书
-          4. 免费签名 7 天；`piliplay-source.json` 可加为 AltStore 源
+          4. 免费签名 7 天有效；也可添加 \`piliplay-source.json\` 作为 AltStore 源订阅更新
 
-          ### 关于页
-          「液态玻璃界面」开关可即时开关该观感；下方有玻璃球 + 胶囊栏预览。
-          默认 iOS 开启、Android 关闭（Android 可手动打开）。
-
-          GPL-3.0，基于 PiliNara / PiliPlus，详见 `NOTICE.md`。
-          与哔哩哔哩官方无任何关联。不提供破解或绕过会员限制的能力。
-
+          ### 许可
+          GPL-3.0。基于 Starfallan/PiliNara 与 bggRGjQaUbCoE/PiliPlus，
+          详见仓库 \`NOTICE.md\`。与哔哩哔哩官方无任何关联。
           EOF
           )
           gh release view "$TAG" >/dev/null 2>&1 \
@@ -191,4 +168,3 @@ jobs:
           echo "- IPA: \`$IPA\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- 显示名：PiliPlay" >> "$GITHUB_STEP_SUMMARY"
           echo "- 来源：PiliNara (GPL-3.0)" >> "$GITHUB_STEP_SUMMARY"
-          echo "- 前端：Flutter + 液态玻璃（0.2.1 起不再有原生 SwiftUI 版）" >> "$GITHUB_STEP_SUMMARY"
