@@ -4,7 +4,7 @@
 === 关键行 ===
   ...
    19: Running Xcode build...                                          
-   20: Xcode build done.                                           286.0s
+   20: Xcode build done.                                           178.1s
 >> 21: Failed to build iOS app
    22: ════════════════════════════════════════════════════════════════════════════════
    23: Building a deployable iOS app requires a selected Development Team with a 
@@ -18,7 +18,7 @@
   Upgrading Podfile
   Adding Swift Package Manager integration...                     
   Xcode is fetching Swift Package Manager dependencies. This may take several minutes...
-  Adding Swift Package Manager integration...                        43.3s
+  Adding Swift Package Manager integration...                        22.8s
   The following plugins do not support Swift Package Manager for ios:
     - flutter_inappwebview_ios
     - gt3_flutter_plugin
@@ -27,9 +27,9 @@
     - media_kit_native_event_loop
     - media_kit_video
   This will become an error in a future version of Flutter. Please contact the plugin maintainers to request Swift Package Manager adoption.
-  Running pod install...                                             12.6s
+  Running pod install...                                              7.2s
   Running Xcode build...                                          
-  Xcode build done.                                           286.0s
+  Xcode build done.                                           178.1s
   Failed to build iOS app
   ════════════════════════════════════════════════════════════════════════════════
   Building a deployable iOS app requires a selected Development Team with a 
