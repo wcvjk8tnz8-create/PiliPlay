@@ -168,7 +168,7 @@ guest 调 openURL
 
 ## 版本
 
-当前版本 **0.2.1**（完整记录见 [`VERSIONING.md`](VERSIONING.md)）。
+当前版本 **0.2.1.1**（完整记录见 [`VERSIONING.md`](VERSIONING.md)）。
 
 ```bash
 python3 scripts/bump.py small    # 小改动 → 0.0.1.1
@@ -181,6 +181,24 @@ python3 scripts/bump.py huge     # 超大改动 → 0.3.0
 ---
 
 > **注意**：`smoothbili` Web 仓库已废弃归档，本项目是唯一活跃仓库。
+
+## 0.2.1.1 修复：开屏白屏
+
+0.2.1 装起来开屏只剩一片暗紫渐变、状态栏在但没有任何内容（用户实机截图确认）。
+根因是 `LiquidGlassShell` 两处错误叠加：
+
+1. `LiquidGlassBackgroundPainter` 的 base 是**不透明**深紫线性渐变，
+   却被当作「极淡光泽」用 `Positioned.fill` 叠在内容最上层，`intensity`
+   只影响彩色光晕、不影响 base → 页面被完全盖住。
+2. `Stack` 默认 `StackFit.loose`，`child`（Navigator）是唯一非定位子组件，
+   拿到松弛约束而塌陷 —— builder 里套 Stack 的经典白屏坑。
+
+**修法**：改成 `CustomPaint(painter: ..., child: ...)`，painter 天然画在
+child 下面、约束原样透传，只画一层底（Scaffold 背景已透明，渐变自然透出）。
+另加应急开关 `--dart-define=PILIPLAY_NO_GLASS=true`，万一视图层再出问题，
+无需进 UI 关设置即可快速出包。
+
+> 0.2.1 的 IPA / APK 请直接弃用，装 0.2.1.1。
 
 ## 单前端（0.2.1）：Flutter + 液态玻璃
 

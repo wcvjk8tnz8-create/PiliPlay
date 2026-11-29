@@ -71,6 +71,8 @@ class LiquidGlassBackgroundPainter extends CustomPainter {
       end: Alignment.bottomRight,
       colors: [LiquidGlassColors.bgTop, LiquidGlassColors.bgBottom],
     );
+    // 注意：base 是**不透明**的。这个 painter 只能放在内容下方，
+    // 绝不能作为 overlay 叠在页面之上（0.2.1 白屏的根因）。
     canvas.drawRect(rect, Paint()..shader = base.createShader(rect));
     if (!blobs) return;
     final short = math.min(size.width, size.height);
@@ -412,10 +414,18 @@ class LiquidGlassCapsuleBar extends StatelessWidget {
   }
 }
 
-/// 全局壳：彩色渐变底 → 环境折射光 → 应用内容 → 极淡玻璃光泽统一层。
+/// 全局壳：彩色渐变底画在应用内容**下面**。
 ///
-/// 这样即使某个页面的 Scaffold 自带不透明背景，也仍能透出液态玻璃的
-/// 彩色折射感；所有叠层都 IgnorePointer，不影响任何点击。
+/// 0.2.1 白屏事故：原实现用 Stack + Positioned.fill 叠了三层渐变，
+/// 最上层 `LiquidGlassBackgroundPainter` 的 base 是**不透明**的，
+/// 把 Navigator 整个盖住；且 Stack 默认 `StackFit.loose`，唯一非定位
+/// 子组件（Navigator）拿到松弛约束而塌陷，两者叠加导致开屏只剩渐变。
+///
+/// 0.2.1.1 改用 `CustomPaint(painter: ..., child: ...)`：
+///   · painter 天然绘制在 child 之下，绝不可能覆盖内容
+///   · RenderCustomPaint 把上层紧约束原样透传给 child，无 Stack 无塌陷
+///   · 只画一层底；`scaffoldBackgroundColor` 已设透明，渐变自然透出
+///   · 玻璃球 / 胶囊栏等由各页面按需用 [LiquidGlassSurface] 叠加
 class LiquidGlassShell extends StatelessWidget {
   const LiquidGlassShell({
     super.key,
@@ -426,49 +436,25 @@ class LiquidGlassShell extends StatelessWidget {
   final Widget child;
   final bool enabled;
 
+  /// 应急逃生开关：构建时加 `--dart-define=PILIPLAY_NO_GLASS=true`
+  /// 即可完全跳过玻璃壳，不需要进入 UI 去关设置。
+  /// 用于万一再次出现视图层白屏时快速出包。
+  static const bool disabledByDartDefine =
+      bool.fromEnvironment('PILIPLAY_NO_GLASS');
+
   @override
   Widget build(BuildContext context) {
-    if (!enabled) return child;
+    if (!enabled || disabledByDartDefine) return child;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final intensity = isDark ? 1.0 : 0.62;
 
-    return Stack(
-      children: [
-        const Positioned.fill(
-          child: RepaintBoundary(
-            child: CustomPaint(
-              painter: LiquidGlassBackgroundPainter(blobs: false),
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: IgnorePointer(
-            child: RepaintBoundary(
-              child: CustomPaint(
-                painter: LiquidGlassBackgroundPainter(
-                  intensity: intensity,
-                  blobs: true,
-                ),
-              ),
-            ),
-          ),
-        ),
-        // 页面内容
-        child,
-        // 极淡的统一光泽：让不透明 Scaffold 也带上液态玻璃氛围
-        Positioned.fill(
-          child: IgnorePointer(
-            child: RepaintBoundary(
-              child: CustomPaint(
-                painter: LiquidGlassBackgroundPainter(
-                  intensity: 0.10 * intensity,
-                  blobs: true,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
+    // 不要用 Stack / Positioned.fill 把「背景」叠在 child 上面：
+    // 不透明渐变会盖住页面，loose constraints 还会让 Navigator 塌陷。
+    return CustomPaint(
+      painter: LiquidGlassBackgroundPainter(
+        intensity: isDark ? 1.12 : 0.70,
+      ),
+      isComplex: true,
+      child: child,
     );
   }
 }

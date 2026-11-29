@@ -124,14 +124,24 @@ jobs:
           set -euo pipefail
           V="$version"
           TAG="${GITHUB_REF##*/}"
-          # dispatch 时用 pubspec 版本号派生语义化 tag（2.2.0+6238 → ios-v0.0.1）
-          [[ "$TAG" == ios-v* ]] || TAG="ios-v${V%%+*}"
+          # dispatch 时用 VERSION 的**完整四段**派生 tag。
+          # 不能用 ${V%%+*} —— 那是三段，小改动 0.2.1.1 会退化成
+          # ios-v0.2.1 覆盖上一版 Release。
+          if [[ "$TAG" != ios-v* ]]; then
+            SEM="$(tr -d '\r\n' < VERSION)"
+            TAG="ios-v${SEM}"
+          fi
           IPA="$IPA"
           NOTES=$(cat <<EOF
           ## PiliPlay iOS · 液态玻璃（Flutter）
 
           **iOS 交付已改回 Flutter**。原生 SwiftUI 版存在登录 Cookie
           取不到的问题（B 站新版凭据在 Set-Cookie 响应头），本版不再提供。
+
+          **0.2.1.1 修复开屏白屏**：0.2.1 的 LiquidGlassShell 把不透明
+          渐变叠在页面之上，且 Stack 的 loose constraints 让 Navigator
+          塌陷，导致开屏只剩暗紫渐变、无任何内容。本版改用
+          CustomPaint(painter, child)，背景在下、内容在上、约束原样透传。
           整套 Flutter 界面按 Liquid Glass 规范重做：彩色径向渐变底、
           backdrop blur + 增艳提亮、液体折射（湍流噪声 + 位移高光）、
           内发光与 1px 高光边、玻璃胶囊与圆形玻璃球。

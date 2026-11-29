@@ -153,6 +153,15 @@
     播放器 / 弹幕 / Hive 数据层。
 24. 版本 0.2.0 → 0.2.1（大改动）。
 
+25. 0.2.1.1：修复 0.2.1 开屏白屏。`lib/common/style/liquid_glass.dart`
+    的 `LiquidGlassShell` 由 `Stack + Positioned.fill`（三层不透明渐变
+    盖住 Navigator、loose constraints 让内容塌陷）改为
+    `CustomPaint(painter, child)`；painter 补防误用注释；新增
+    `--dart-define=PILIPLAY_NO_GLASS` 应急逃生开关。
+    `.github/workflows/ios.yml` 的 dispatch tag 改从 `VERSION` 读完整四段，
+    避免小改动版本退化成三段 tag 覆盖旧 Release。
+    仅视图层与构建脚本改动，接口 / 登录 / 二维码 / 数据层未动。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。
