@@ -156,27 +156,27 @@ extension BiliService {
             let upper = jsonDict(item, "upper")
             let cnt = jsonDict(item, "cnt_info")
             let owner = Owner(
-                mid: LooseInt(value: jsonInt(upper, "mid")),
+                mid: LooseInt(jsonInt(upper, "mid")),
                 name: LooseString(value: jsonStr(upper, "name")),
                 face: LooseString(value: jsonStr(upper, "face"))
             )
             let stat = Stat(
-                view: LooseInt(value: jsonInt(cnt, "play")),
-                danmaku: LooseInt(value: jsonInt(cnt, "danmaku")),
+                view: LooseInt(jsonInt(cnt, "play")),
+                danmaku: LooseInt(jsonInt(cnt, "danmaku")),
                 reply: nil,
                 like: nil, coin: nil,
-                favorite: LooseInt(value: jsonInt(cnt, "collect")),
+                favorite: LooseInt(jsonInt(cnt, "collect")),
                 share: nil
             )
             return VideoItem(
                 bvid: LooseString(value: bvid),
-                aid: LooseInt(value: jsonInt(item, "id")),
+                aid: LooseInt(jsonInt(item, "id")),
                 cid: nil,
                 title: LooseString(value: jsonStr(item, "title")),
                 pic: LooseString(value: jsonStr(item, "cover")),
                 desc: nil,
-                duration: LooseInt(value: jsonInt(item, "duration")),
-                pubdate: LooseInt(value: jsonInt(item, "pubtime")),
+                duration: LooseInt(jsonInt(item, "duration")),
+                pubdate: LooseInt(jsonInt(item, "pubtime")),
                 owner: owner,
                 author: nil,
                 stat: stat,
@@ -209,12 +209,12 @@ extension BiliService {
             )
             return VideoItem(
                 bvid: LooseString(value: bvid),
-                aid: LooseInt(value: jsonInt(item, "aid")),
+                aid: LooseInt(jsonInt(item, "aid")),
                 cid: nil,
                 title: LooseString(value: jsonStr(item, "title")),
                 pic: LooseString(value: jsonStr(item, "pic")),
                 desc: LooseString(value: jsonStr(item, "desc")),
-                duration: LooseInt(value: jsonInt(item, "duration")),
+                duration: LooseInt(jsonInt(item, "duration")),
                 pubdate: nil,
                 owner: owner,
                 author: nil, stat: nil, pages: nil,
