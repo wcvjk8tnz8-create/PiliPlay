@@ -761,9 +761,6 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.openInBrowser, defaultValue: false);
 
   /// 容器兼容：外部链接一律用应用内网页（LiveContainer / SideStore 适用）
-  static bool get forceInAppLinks =>
-      _setting.get(SettingBoxKey.forceInAppLinks, defaultValue: false);
-
   static bool get savedRcmdTip =>
       _setting.get(SettingBoxKey.savedRcmdTip, defaultValue: true);
 
@@ -841,8 +838,9 @@ abstract final class Pref {
   static bool get preInitPlayer =>
       _setting.get(SettingBoxKey.preInitPlayer, defaultValue: false);
 
+  /// 低栏（底部标签栏）为默认
   static bool get mainTabBarView =>
-      _setting.get(SettingBoxKey.mainTabBarView, defaultValue: false);
+      _setting.get(SettingBoxKey.mainTabBarView, defaultValue: true);
 
   static bool get searchSuggestion =>
       _setting.get(SettingBoxKey.searchSuggestion, defaultValue: true);
@@ -1270,15 +1268,9 @@ abstract final class Pref {
   static bool get p1080 =>
       _setting.get(SettingBoxKey.p1080, defaultValue: true);
 
+  /// 品牌粉 #FB7299（ARGB 4294921369）。elementAtOrNull 越界后走 Color()。
   static int get customColor =>
-      _setting.get(SettingBoxKey.customColor, defaultValue: 1);
-
-  /// SwiftUI 观感：默认 iOS 开、Android 关；用户可在「关于」里手动覆盖。
-  /// 用普通字符串键，避免改动 SettingBoxKey 枚举与设置导入兼容层。
-  static bool get swiftUIStyle {
-    final value = _setting.get('swiftUIStyle');
-    return value is bool ? value : Platform.isIOS;
-  }
+      _setting.get(SettingBoxKey.customColor, defaultValue: 4294921369);
 
   static bool get dynamicColor =>
       !Platform.isIOS &&
@@ -1662,7 +1654,7 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.saveReply, defaultValue: true);
 
   static bool get floatingNavBar =>
-      _setting.get(SettingBoxKey.floatingNavBar, defaultValue: false);
+      _setting.get(SettingBoxKey.floatingNavBar, defaultValue: true);
 
   static bool get enableCurrentPageRefresh => _setting.get(
     SettingBoxKey.enableCurrentPageRefresh,

@@ -20,6 +20,23 @@ abstract final class RecommendFilter {
   static bool enableUpNameFilter = rcmdUpNameRegExp.isNotEmpty;
   static Map<int, String> recommendBlockedMids = Pref.recommendBlockedMids;
 
+  /// 设置变更后调用：重新读取全部过滤条件，无需重启。
+  static void reload() {
+    minDurationForRcmd = Pref.minDurationForRcmd;
+    minPlayForRcmd = Pref.minPlayForRcmd;
+    minLikeRatioForRecommend = Pref.minLikeRatioForRecommend;
+    exemptFilterForFollowed = Pref.exemptFilterForFollowed;
+    applyFilterToRelatedVideos = Pref.applyFilterToRelatedVideos;
+    applyFilterToHotVideos = Pref.applyFilterToHotVideos;
+    applyFilterToRankVideos = Pref.applyFilterToRankVideos;
+    applyFilterToSearch = Pref.applyFilterToSearch;
+    rcmdRegExp = Pref.compileBanWord(Pref.banWordForRecommend);
+    enableFilter = rcmdRegExp.isNotEmpty;
+    rcmdUpNameRegExp = Pref.compileBanWord(Pref.banWordForRecommendUpName);
+    enableUpNameFilter = rcmdUpNameRegExp.isNotEmpty;
+    recommendBlockedMids = Pref.recommendBlockedMids;
+  }
+
   static bool isWhitelisted(int? mid) {
     return mid != null && GlobalData().whitelistMids.containsKey(mid);
   }

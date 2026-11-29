@@ -4,6 +4,7 @@ import 'package:PiliPlus/models/common/rcmd_source.dart';
 import 'package:PiliPlus/models/model_rec_video_item.dart';
 import 'package:PiliPlus/pages/common/common_list_controller.dart';
 import 'package:PiliPlus/services/logger.dart';
+import 'package:PiliPlus/utils/rcmd_quality.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 
 class RcmdController extends CommonListController<
@@ -66,7 +67,9 @@ class RcmdController extends CommonListController<
       }
     }
     if (lists.isEmpty) return error ?? const Error('推荐获取失败');
-    if (sources.length == 1) return Success(lists.single);
+    if (sources.length == 1) {
+      return Success(RcmdQuality.improve(lists.single));
+    }
 
     final seen = <String>{};
     final merged = <BaseRcmdVideoItemModel>[];
@@ -78,7 +81,7 @@ class RcmdController extends CommonListController<
         if (key == null || seen.add(key)) merged.add(item);
       }
     }
-    return Success(merged);
+    return Success(RcmdQuality.improve(merged));
   }
 
   @override

@@ -1,5 +1,7 @@
 import 'package:PiliPlus/common/style.dart';
-import 'package:PiliPlus/common/style/swiftui_style.dart';
+import 'package:PiliPlus/models/common/theme/theme_color_type.dart';
+import 'package:collection/collection.dart';
+import 'package:get/get.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoThemeData;
@@ -204,18 +206,44 @@ abstract final class ThemeUtils {
           TargetPlatform.android: Pref.enablePredictiveBack
               ? const PredictiveBackPageTransitionsBuilder()
               : const ZoomPageTransitionsBuilder(),
+          // Cupertino 观感保留 iOS 控件，但二级页面不用带侧滑手势的转场，
+          // 避免误触返回（0.1.0.1-beta 起）。返回统一用顶部按钮 / 系统返回。
+          TargetPlatform.iOS: const ZoomPageTransitionsBuilder(),
+          TargetPlatform.macOS: const ZoomPageTransitionsBuilder(),
         },
       ),
     );
-    // SwiftUI 观感只作用在 ThemeData（视图层）；接口 / 登录 / 二维码 /
-    // 播放器 / 数据层完全不经过这里。默认仅 iOS 启用，Android 保持原样。
-    final styledTheme = Pref.swiftUIStyle
-        ? SwiftUIStyle.apply(theme)
-        : theme;
     if (isDark && Pref.isPureBlackTheme) {
-      return darkenTheme(styledTheme);
+      return darkenTheme(theme);
     }
-    return styledTheme;
+    return theme;
+  }
+
+  /// 用当前设置重建一套主题（不依赖 dynamic color 缓存，iOS/桌面通用）。
+  static ThemeData buildTheme({required bool isDark}) {
+    final customColor = Pref.customColor;
+    final brandColor =
+        colorThemeTypes.elementAtOrNull(customColor)?.color ??
+        Color(customColor);
+    final scheme = brandColor.asColorSchemeSeed(
+      Pref.schemeVariant,
+      isDark ? .dark : .light,
+    );
+    return getThemeData(
+      colorScheme: scheme,
+      isDynamic: false,
+      isDark: isDark,
+    );
+  }
+
+  /// 设置变更后调用：主题色 / 深浅色 / 字重立即生效，不用重启。
+  static void applyNow() {
+    try {
+      lightTheme = buildTheme(isDark: false);
+      darkTheme = buildTheme(isDark: true);
+      themeMode = Pref.themeMode;
+      Get.changeTheme(theme);
+    } catch (_) {}
   }
 
   static ThemeData darkenTheme(ThemeData theme) {

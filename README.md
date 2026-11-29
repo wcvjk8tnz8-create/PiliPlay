@@ -1,3 +1,49 @@
+# PiliPlay · 0.1.0.1-beta
+
+> **Beta 渠道**：所有版本、tag、IPA / APK 文件名都带 `-beta`。
+> 小改 `0.1.0.2-beta` / 大改 `0.1.1-beta` / 超大改 `0.2.0-beta`。
+> 本版**完全回退到 0.1.0 发布点**再做修改，0.2.x 系列全部弃用。
+
+## 这一版做了什么
+
+| 项 | 状态 |
+|---|---|
+| 回退 0.1.0 基线 | 代码内容整体回到 `31b5fee058`，0.2.x（原生 SwiftUI / 液态玻璃 / 白屏修复）全部丢弃 |
+| 移除 SwiftUI 观感 | `SwiftUIStyle` 不再套用，文件与开关删除 |
+| 移除外链兼容 | `LinkCardPage` 与兼容开关删除，外链直接走系统浏览器，失败复制链接 |
+| 主题粉 | `customColor = 4294921369`（#FB7299），预设与默认值一致 |
+| 低栏 | `useSideBar=false` / `mainTabBarView=true` / `floatingNavBar=true` |
+| Cupertino 但禁侧滑 | iOS/macOS 页面转场改 `ZoomPageTransitionsBuilder`（无手势返回），`slideDismissReplyPage=false` |
+| 预设可自行修改 | 真源是 `assets/settings/default_settings.json`，改 JSON 即改出厂值，不用碰 Dart |
+| 设置即时生效 | 主题改完 `ThemeUtils.applyNow()`、过滤改完 `RecommendFilter.reload()`，全部去掉「重启后生效」 |
+| 推荐流 | 新增 `RcmdQuality`：去重 / 剔直播广告位 / 复用上游过滤 / 同 UP 连刷最多 2 条 |
+| 搜寻记录汇出汇入 | `SearchHistoryArchive`，单独导出 `historyWord` box（设置导出不含它） |
+| 自定义规则源 | Kazumi 规则 JSON 兼容，支持单条 / 数组 / `kazumi://` 导入；**不预置任何站点**，规则全由用户自己导入 |
+
+### 预设说明
+
+以用户导出的 `piliplay_setting_piliplus_pad_20261129105059.json` 为基础，
+去掉设备/个人相关项（`buvid`、`blockUserID`、`customAppFont`、
+`customAppFontNames`、`appFont`）—— 这些是本机路径与设备指纹，
+作为出厂预设会让所有用户串号或路径失效。其余键值原样保留。
+`swiftUIStyle` 因功能移除而删掉；`slideDismissReplyPage` 按禁侧滑要求设为 false。
+
+### 自定义规则源
+
+和 Kazumi 官方一致：**不内置任何站点规则**。规则由用户从剪贴板 / JSON 导入，
+字段兼容 `api / name / version / baseURL / searchURL / searchList /
+searchName / searchResult / chapterRoads / chapterResult / referer /
+userAgent / usePost / searchMode / chapterMode` 等。
+本版提供规则管理、必填校验、导入导出框架；HTTP + XPath/JSONPath 的
+规则执行引擎未内置，页面里如实标注。
+
+### 接口与登录
+
+`lib/http/`、WBI、buvid 激活、bili_ticket、dm_img、二维码、扫码轮询、
+Cookie 合并、凭据存储、Hive、播放器、弹幕、下载数据层**全部保持 0.1.0 原样**。
+
+---
+
 <div align="center">
   <img width="160" height="160" src="assets/images/logo/logo.png" alt="PiliPlay">
   <h1>PiliPlay</h1>

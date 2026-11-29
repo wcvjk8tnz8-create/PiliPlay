@@ -75,6 +75,23 @@
 14. 移除 `ios-swiftui/` 独立原生工程；`.github/workflows/ios.yml`
     恢复为 `flutter build ios` 出包流程。iOS 与 Android 均为 Flutter 前端。
 
+0.1.0.1-beta：完全回退到 0.1.0 发布点（`31b5fee058`）后重做。
+  移除 `lib/common/style/swiftui_style.dart`、
+  `lib/common/widgets/swiftui/sections.dart`、`lib/pages/link_card/view.dart`
+  与 about 页的两个开关；`lib/utils/link_opener.dart` 简化为直连系统浏览器。
+  `theme_utils.dart` 去掉 SwiftUIStyle、iOS/macOS 改无手势转场、新增
+  `applyNow()` 即时生效；`storage_pref.dart` 主题粉默认 4294921369、
+  低栏默认开启；`default_settings.dart` 改为从
+  `assets/settings/default_settings.json`（用户导出的 PiliPlus 设置，
+  剔除设备/个人项）加载，`main.dart` 在 GStorage.init 前 loadAsset。
+  新增 `lib/utils/rcmd_quality.dart`（推荐流质量层，接入 RcmdController）、
+  `lib/utils/recommend_filter.dart` 的 reload()、
+  `lib/utils/search_history_archive.dart`（搜寻记录导入导出）、
+  `lib/pages/custom_rules/view.dart`（Kazumi 兼容自定义规则源，
+  **不预置任何站点规则**）。`lib/http/` / WBI / buvid / bili_ticket /
+  dm_img / 二维码 / 登录 / 凭据 / Hive / 播放器 / 弹幕数据层未改动。
+  全部版本、tag、产物文件名改 beta 渠道。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。

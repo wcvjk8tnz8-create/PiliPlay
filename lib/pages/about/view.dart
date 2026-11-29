@@ -21,6 +21,10 @@ import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/default_settings.dart';
+import 'package:PiliPlus/utils/theme_utils.dart';
+import 'package:PiliPlus/utils/recommend_filter.dart';
+import 'package:PiliPlus/utils/search_history_archive.dart';
+import 'package:PiliPlus/pages/custom_rules/view.dart';
 import 'package:PiliPlus/pages/setting/pages/dual_font_page.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
@@ -43,18 +47,10 @@ class AboutPage extends StatefulWidget {
 
 class _AboutPageState extends State<AboutPage> {
   final currentVersion =
-      '${BuildConfig.versionName}+${BuildConfig.versionCode}';
+      '${BuildConfig.versionName}+${BuildConfig.versionCode} · Beta';
   RxString cacheSize = ''.obs;
 
   late int _pressCount = 0;
-
-  // 容器环境（LiveContainer 等）下外部浏览器不可用时的一键兼容开关
-  late bool _forceInAppLinks =
-      GStorage.setting.get(SettingBoxKey.forceInAppLinks,
-          defaultValue: false) as bool;
-
-  // SwiftUI 观感开关：默认跟随平台（iOS 开 / Android 关）
-  late bool _swiftUIStyle = Pref.swiftUIStyle;
 
   @override
   void initState() {
@@ -233,52 +229,24 @@ Commit Hash: ${BuildConfig.commitHash}''',
               trailing: Icon(Icons.arrow_forward, size: 16, color: outline),
             ),
           ListTile(
-            onTap: () {
-              final v = !_forceInAppLinks;
-              GStorage.setting.put(SettingBoxKey.forceInAppLinks, v);
-              setState(() => _forceInAppLinks = v);
-              SmartDialog.showToast(
-                v ? '已开启：外部链接一律用应用内网页' : '已关闭兼容模式',
-              );
-            },
-            leading: const Icon(Icons.language_outlined),
-            title: const Text('外部链接兼容模式'),
-            subtitle: Text(
-              'LiveContainer / 容器环境点此切换 · 当前${_forceInAppLinks ? "开启" : "关闭"}\n'
-              '开启后所有外链直接在应用内打开，不再跳浏览器',
-              style: subTitleStyle,
-            ),
-            trailing: Icon(
-              _forceInAppLinks
-                  ? Icons.check_circle_outline
-                  : Icons.radio_button_unchecked,
-              size: 20,
-              color: _forceInAppLinks ? theme.colorScheme.primary : outline,
+            title: const Text('导入/导出搜寻记录'),
+            leading: const Icon(Icons.history_outlined),
+            subtitle: const Text('historyWord 单独导出，设置导出不含它',
+                style: TextStyle(fontSize: 12)),
+            onTap: () => showImportExportDialog<Map<String, dynamic>>(
+              context,
+              title: '搜寻记录',
+              localFileName: () => 'search_history',
+              onExport: SearchHistoryArchive.export,
+              onImport: SearchHistoryArchive.import,
             ),
           ),
           ListTile(
-            onTap: () {
-              final v = !_swiftUIStyle;
-              GStorage.setting.put('swiftUIStyle', v);
-              setState(() => _swiftUIStyle = v);
-              SmartDialog.showToast(
-                v ? '已开启 SwiftUI 观感，重启应用后完全生效' : '已恢复原生 Flutter 观感',
-              );
-            },
-            leading: const Icon(Icons.auto_awesome_outlined),
-            title: const Text('SwiftUI 风格界面'),
-            subtitle: Text(
-              '当前${_swiftUIStyle ? "开启" : "关闭"} · 默认 iOS 开、Android 关\n'
-              '仅调整控件外观，接口 / 登录 / 二维码不受影响',
-              style: subTitleStyle,
-            ),
-            trailing: Icon(
-              _swiftUIStyle
-                  ? Icons.check_circle_outline
-                  : Icons.radio_button_unchecked,
-              size: 20,
-              color: _swiftUIStyle ? theme.colorScheme.primary : outline,
-            ),
+            title: const Text('自定义规则源'),
+            leading: const Icon(Icons.extension_outlined),
+            subtitle: const Text('Kazumi 规则 JSON 兼容 · 自己导入，不预置站点',
+                style: TextStyle(fontSize: 12)),
+            onTap: () => Get.to(() => const CustomRulesPage()),
           ),
           ListTile(
             onTap: () => Get.to(() => const DualFontPage()),
@@ -297,7 +265,9 @@ Commit Hash: ${BuildConfig.commitHash}''',
               ),
               onConfirm: () {
                 DefaultSettings.reset();
-                SmartDialog.showToast('已恢复，重启应用后完全生效');
+                RecommendFilter.reload();
+                ThemeUtils.applyNow();
+                SmartDialog.showToast('已恢复并即时生效，无需重启');
               },
             ),
             leading: const Icon(Icons.settings_backup_restore_outlined),
@@ -439,7 +409,8 @@ Commit Hash: ${BuildConfig.commitHash}''',
                           GStorage.setting.clear(),
                           GStorage.video.clear(),
                         ]);
-                        SmartDialog.showToast('重置成功');
+                        ThemeUtils.applyNow();
+                        SmartDialog.showToast('重置成功，已即时生效');
                       },
                       child: const Text('重置可导出的设置', style: style),
                     ),
@@ -447,7 +418,8 @@ Commit Hash: ${BuildConfig.commitHash}''',
                       onPressed: () async {
                         Get.back();
                         await GStorage.clear();
-                        SmartDialog.showToast('重置成功');
+                        ThemeUtils.applyNow();
+                        SmartDialog.showToast('重置成功，已即时生效');
                       },
                       child: const Text('重置所有数据（含登录信息）', style: style),
                     ),

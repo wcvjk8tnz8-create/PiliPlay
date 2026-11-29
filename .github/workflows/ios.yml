@@ -1,4 +1,4 @@
-name: PiliPlay · iOS
+name: PiliPlay · iOS (Beta)
 
 # 基于 PiliNara 的 iOS 出包流程，产出未签名 IPA。
 # 公开仓库用 macOS runner 免费；无需 Apple Developer 账号。
@@ -63,7 +63,8 @@ jobs:
             --preserve-metadata=identifier,entitlements {} \; 2>/dev/null || true
           V="$version"
           [ -n "$V" ] || V="$(git rev-list --count HEAD)"
-          IPA="PiliPlay_ios_${V}.ipa"
+          BETA="$(tr -d '[:space:]' < VERSION)"
+          IPA="PiliPlay_ios_${BETA}.ipa"
           zip -r9 "$IPA" Payload/Runner.app
           SIZE="$(stat -f%z "$IPA")"
           echo "IPA=$IPA" >> "$GITHUB_ENV"
@@ -123,10 +124,18 @@ jobs:
           V="$version"
           TAG="${GITHUB_REF##*/}"
           # dispatch 时用 pubspec 版本号派生语义化 tag（2.2.0+6238 → ios-v0.0.1）
-          [[ "$TAG" == ios-v* ]] || TAG="ios-v${V%%+*}"
+          # beta 渠道：tag 从 VERSION 读完整字符串（含 -beta）
+          if [[ "$TAG" != ios-v* ]]; then
+            TAG="ios-v$(tr -d '[:space:]' < VERSION)"
+          fi
           IPA="$IPA"
           NOTES=$(cat <<EOF
-          ## PiliPlay iOS
+          ## PiliPlay iOS · Beta 渠道
+
+          **0.1.0.1-beta**：完全回退到 0.1.0 基线，移除 SwiftUI 观感与
+          外链兼容模式；主题粉 #FB7299、低栏、Cupertino 观感但禁二级页侧滑、
+          预设改为可编辑 JSON 且全部设置即时生效；新增搜寻记录导入导出、
+          Kazumi 兼容自定义规则源、推荐流质量层。
 
           基于 PiliNara（PiliPlus 增强分支）定制，**无广告 · 不追踪 · 非盈利**。
 

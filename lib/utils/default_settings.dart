@@ -1,21 +1,25 @@
-import 'package:PiliPlus/utils/storage.dart';
+import 'dart:convert';
 
-/// 出厂推荐设置。
+import 'package:PiliPlus/utils/storage.dart';
+import 'package:flutter/services.dart' show rootBundle;
+
+/// 出厂推荐设置 —— **可自行修改**。
 ///
-/// 来源：项目维护者导出的 PiliNara 设置文件（pad 版），作为所有新用户的默认值。
+/// 真源是 `assets/settings/default_settings.json`，开发者/维护者直接改那份
+/// JSON 即可调整所有新用户的默认值，不用碰 Dart。启动早期
+/// `DefaultSettings.loadAsset()` 读取它；读不到时回退到下面这份同内容的常量。
+///
 /// 只在「键不存在」时写入，绝不覆盖用户自己改过的设置。
-///
-/// 特意排除了三项个人数据，避免所有用户共用同一份导致串号 / 风控：
-///   - buvid       设备指纹（应由客户端自行生成）
-///   - blockUserID 个人黑名单 ID
-///   - quickFavId  个人收藏夹 ID
+/// 特意排除设备/个人数据（buvid、blockUserID、本机字体路径等），
+/// 避免所有用户共用导致串号 / 风控 / 路径失效。
 abstract final class DefaultSettings {
-  static const Map<String, dynamic> setting = {
+  static const String assetPath = 'assets/settings/default_settings.json';
+  static Map<String, dynamic>? _asset;
+
+  static const Map<String, dynamic> _fallbackSetting =
+      {
   "CDNService": "hwb",
   "alwaysExapndIntroPanel": true,
-  "antiGoodsDyn": true,
-  "antiGoodsReply": true,
-  "appFontWeightV2": 3,
   "appRcmd": true,
   "audioDelayMs": 0,
   "autoAudioOnlyInBackground": false,
@@ -36,10 +40,10 @@ abstract final class DefaultSettings {
     3,
     3
   ],
+  "cachePlayInfo": true,
+  "cdnSpeedTest": false,
   "continuePlayInBackground": true,
-  "customAppFont": {},
-  "customAppFontNames": {},
-  "customColor": 1,
+  "customColor": 4294921369,
   "danmakuBlockType": [],
   "danmakuDuration": 12.0,
   "danmakuFixedV": false,
@@ -47,16 +51,14 @@ abstract final class DefaultSettings {
   "danmakuFontScaleFS": 1.3,
   "danmakuFontSyncMode": 1,
   "danmakuLineHeight": 1.8,
-  "danmakuMassiveMode": true,
   "danmakuOpacity": 0.8,
   "danmakuShowArea": 0.5,
-  "danmakuStatic2Scroll": false,
   "danmakuStaticDuration": 4.0,
   "danmakuWeight": 5,
   "darkVideoPage": true,
-  "defaultAudioQa": 30251,
   "defaultShowComment": false,
   "defaultVideoQa": 64,
+  "dmChartSource": 1,
   "dynamicDetailRatio": [
     53.08,
     46.92
@@ -64,25 +66,19 @@ abstract final class DefaultSettings {
   "enableAi": true,
   "enableAutoExit": true,
   "enableAutoLongPressSpeed": false,
-  "enableCommAntifraud": true,
-  "enableCreateDynAntifraud": true,
-  "enableCustomDanmakuFont": false,
   "enableDanmakuMask": true,
   "enableGradientBg": true,
   "enableInAppPip": false,
-  "enableOnlineTotal": true,
+  "enableMYBar": true,
   "enableQuickDouble": false,
   "enableQuickFav": true,
   "enableSearchWord": true,
   "enableShowDanmaku": true,
   "enableShrinkVideoSize": false,
-  "enableSponsorBlock": true,
   "enableSystemProxy": false,
-  "enableWordRe": true,
   "exapndIntroPanelH": true,
   "floatingNavBar": true,
   "fontWeight": 7,
-  "forceInAppLinks": true,
   "fullScreenMode": 1,
   "hardwareDecoding": "auto,auto-copy,auto-safe",
   "horizontalScreen": true,
@@ -92,20 +88,25 @@ abstract final class DefaultSettings {
   "memberTab": 1,
   "minDurationForRcmd": 0,
   "minPlayForRcmd": 1000,
-  "openInBrowser": false,
+  "openInBrowser": true,
   "playerVolume": 100.0,
   "preInitPlayer": true,
+  "rcmdSources": [
+    "app",
+    "desktop",
+    "web"
+  ],
   "removeSafeArea": false,
-  "schemeVariant": 9,
+  "replyMinLevel": 0,
+  "schemeVariant": 10,
   "showDmChart": false,
-  "showDynDispute": true,
   "showDynInteraction": true,
   "showFSActionItem": true,
   "showFsLockBtn": false,
   "showFsScreenshotBtn": false,
   "showVipDanmaku": true,
   "silentDownImg": true,
-  "slideDismissReplyPage": true,
+  "slideDismissReplyPage": false,
   "sliderOffset": 100,
   "strokeWidth": 1.0,
   "subtitleBgOpaticy": 0.67,
@@ -114,12 +115,6 @@ abstract final class DefaultSettings {
   "subtitleFontWeight": 5,
   "subtitlePaddingB": 24,
   "subtitlePaddingH": 24,
-  "subtitleSecondaryBgOpacity": 0.67,
-  "subtitleSecondaryFontScale": 0.8,
-  "subtitleSecondaryFontScaleFS": 1.1,
-  "subtitleSecondaryFontWeight": 5,
-  "subtitleSecondarySpacing": 4.0,
-  "subtitleSecondaryStrokeWidth": 2.0,
   "subtitleStrokeWidth": 2.0,
   "superResolutionType": 2,
   "textScale": 1.0,
@@ -133,7 +128,8 @@ abstract final class DefaultSettings {
   "videoSaturation": 0
 };
 
-  static const Map<String, dynamic> video = {
+  static const Map<String, dynamic> _fallbackVideo =
+      {
   "cacheVideoFit": 1,
   "longPressSpeedDefault": 2.0,
   "playRepeat": 4,
@@ -155,10 +151,32 @@ abstract final class DefaultSettings {
   ]
 };
 
-  static const Map<String, dynamic> localCache = {
-  "historyPause": false
-};
+  static const Map<String, dynamic> _fallbackLocalCache =
+      {};
 
+  /// 在 GStorage.init() **之前** 调用（seed 在 init 内部执行）。
+  static Future<void> loadAsset() async {
+    try {
+      final text = await rootBundle.loadString(assetPath);
+      final decoded = jsonDecode(text);
+      if (decoded is Map) _asset = Map<String, dynamic>.from(decoded);
+    } catch (_) {}
+  }
+
+  static Map<String, dynamic> get setting {
+    final v = _asset?['setting'];
+    return v is Map ? Map<String, dynamic>.from(v) : _fallbackSetting;
+  }
+
+  static Map<String, dynamic> get video {
+    final v = _asset?['video'];
+    return v is Map ? Map<String, dynamic>.from(v) : _fallbackVideo;
+  }
+
+  static Map<String, dynamic> get localCache {
+    final v = _asset?['localCache'];
+    return v is Map ? Map<String, dynamic>.from(v) : _fallbackLocalCache;
+  }
 
   static void _seedBox(dynamic box, Map<String, dynamic> data) {
     for (final e in data.entries) {
@@ -175,12 +193,13 @@ abstract final class DefaultSettings {
     _seedBox(GStorage.localCache, localCache);
   }
 
-  /// 关于页「恢复 PiliPlay 推荐设置」：强制覆盖为出厂值。
+  /// 关于页「恢复推荐设置」：强制覆盖为出厂值。
   static void reset() {
     GStorage.setting.putAll(setting);
     GStorage.video.putAll(video);
     GStorage.localCache.putAll(localCache);
   }
 
-  static int get count => setting.length + video.length + localCache.length;
+  static int get count =>
+      setting.length + video.length + localCache.length;
 }

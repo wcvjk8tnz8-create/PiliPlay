@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """本仓库版本迭代（本地用，无需令牌）。
 
-  python3 scripts/bump.py small    # 0.0.1 → 0.0.1.1
-  python3 scripts/bump.py major    # 0.0.1.2 → 0.0.2
-  python3 scripts/bump.py huge     # 0.0.2 → 0.1.0
+  python3 scripts/bump.py small    # 0.1.0.1-beta → 0.1.0.2-beta
+  python3 scripts/bump.py major    # 0.1.0.2-beta → 0.1.1-beta
+  python3 scripts/bump.py huge     # 0.1.1-beta → 0.2.0-beta
   python3 scripts/bump.py status
+
+所有版本一律 beta 渠道，tag / 产物文件名都带 -beta。
 
 VERSION 是唯一真源；其余文件由本脚本同步派生。
 """
@@ -18,7 +20,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 def parse(v):
-    p = [int(x) for x in v.strip().split(".")]
+    # beta 渠道：0.1.0.1-beta → [0, 1, 0, 1]
+    v = v.strip().split("-")[0]
+    p = [int(x) for x in v.split(".")]
     while len(p) < 3:
         p.append(0)
     return p
@@ -28,17 +32,23 @@ def fmt(p):
     return ".".join(str(x) for x in p)
 
 
+CHANNEL = "beta"
+
+
 def bump(v, level):
     p = parse(v)
     major, minor, patch = p[0], p[1], p[2]
     small = p[3] if len(p) > 3 else 0
     if level == "small":
-        return fmt([major, minor, patch, small + 1])
-    if level == "major":
-        return fmt([major, minor, patch + 1])
-    if level == "huge":
-        return fmt([major, minor + 1, 0])
-    raise SystemExit("level: small / major / huge / status")
+        out = fmt([major, minor, patch, small + 1])
+    elif level == "major":
+        out = fmt([major, minor, patch + 1])
+    elif level == "huge":
+        out = fmt([major, minor + 1, 0])
+    else:
+        raise SystemExit("level: small / major / huge / status")
+    # beta 渠道持续迭代：每次产出都带 -beta
+    return out + "-" + CHANNEL
 
 
 def platform(v):
