@@ -161,7 +161,7 @@ class _Step {
 
   bool matches(dom.Element el) {
     final t = tag;
-    if (t != '*' && t.isNotEmpty && el.localName.toLowerCase() != t.toLowerCase()) {
+    if (t != '*' && t.isNotEmpty && (el.localName ?? '').toLowerCase() != t.toLowerCase()) {
       return false;
     }
     if (requireAttr != null && el.attributes[requireAttr] == null) {
