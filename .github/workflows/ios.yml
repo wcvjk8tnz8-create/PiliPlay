@@ -128,7 +128,7 @@ jobs:
           # 不能用 ${V%%+*} —— 那是三段，小改动 0.2.1.1 会退化成
           # ios-v0.2.1 覆盖上一版 Release。
           if [[ "$TAG" != ios-v* ]]; then
-            SEM="$(tr -d '\r\n' < VERSION)"
+            SEM="$(tr -d '[:space:]' < VERSION)"
             TAG="ios-v${SEM}"
           fi
           IPA="$IPA"
