@@ -114,6 +114,24 @@
     保留并改名区分。不伪造登录态、不绕过会员鉴权与计费。
 20. Android 保持 Flutter；版本 0.1.0 → 0.2.0（超大改动）。
 
+21. 0.2.0 全量补齐（重做 Lite）：新增
+    `ios-swiftui/PiliPlay/Extensions/{LooseAccess,ExtraModels,BiliService+Extra}.swift`、
+    `Services/{SettingsStore,PresetStore,PiliPlayFont,DanmakuFilterEngine,
+    RecommendFilterEngine,ExternalLinkOpener,SubtitleEngine,
+    OfflineDownloadManager}.swift`、
+    `Features/{Live/LiveView,PGC/PgcView,Download/OfflineCacheView,
+    Settings/DanmakuFilterView,Settings/RecommendFilterView,
+    Settings/TypographySettingsView,Settings/SubtitleSettingsView,
+    Settings/LinkSettingsView,Settings/PresetView,More/AllFeaturesView}.swift`
+    与 `Resources/Data/` 六份资源；改 `App/RootView.swift`、
+    `Features/Profile/ProfileView.swift`、`Features/Home/HomeView.swift`、
+    `Features/Video/VideoDetailView.swift`、`Features/Ranking/RankingView.swift`、
+    `Features/Settings/SettingsView.swift` 仅用于接入新入口与过滤。
+    **Core/、LoginView.swift、BiliPlayerView.swift、DanmakuLayer.swift
+    一字未改**（二维码 / WBI / buvid / bili_ticket / dm_img / 凭据保持上游）。
+    `lib/` 下 Flutter 文件本轮零改动，Android 产物原样有效。
+    版本仍 0.2.0，覆盖同 tag 产物。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。

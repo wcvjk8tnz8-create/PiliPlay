@@ -15,11 +15,24 @@ struct MineView: View {
             }
 
             Section("内容") {
+                NavigationLink("全部功能") { AllFeaturesView() }
                 NavigationLink("观看历史") { HistoryView() }
                 NavigationLink("我的收藏夹") { FavListView() }
+                NavigationLink("稍后再看") { WatchLaterView() }
                 NavigationLink("排行榜") { RankingView() }
+                NavigationLink("直播") { LiveView() }
+                NavigationLink("番剧 / 国创") { PgcView() }
                 NavigationLink("下载到本机") { DeviceDownloadView() }
-                NavigationLink("离线缓存说明") { OfflineCacheNoteView() }
+                NavigationLink("离线缓存") { OfflineCacheView() }
+            }
+
+            Section("偏好") {
+                NavigationLink("弹幕屏蔽") { DanmakuFilterView() }
+                NavigationLink("推荐过滤") { RecommendFilterView() }
+                NavigationLink("中英文字体") { TypographySettingsView() }
+                NavigationLink("双语字幕") { SubtitleSettingsView() }
+                NavigationLink("外部链接兼容") { LinkSettingsView() }
+                NavigationLink("推荐设置") { PresetView() }
             }
 
             Section("应用") {
@@ -177,5 +190,39 @@ struct AboutCardView: View {
             }
         }
         .navigationTitle("关于")
+    }
+}
+
+
+/// 稍后再看
+struct WatchLaterView: View {
+    @State private var items: [VideoItem] = []
+    @State private var loading = false
+
+    var body: some View {
+        Group {
+            if loading && items.isEmpty {
+                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if items.isEmpty {
+                Text("稍后再看是空的")
+                    .foregroundStyle(Theme.textDim)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                List(items) { item in
+                    VideoRow(item: item).padding(.vertical, 4)
+                }
+                .listStyle(.plain)
+            }
+        }
+        .navigationTitle("稍后再看")
+        .refreshable { await load() }
+        .task { await load() }
+    }
+
+    private func load() async {
+        guard !loading else { return }
+        loading = true
+        defer { loading = false }
+        items = await BiliService.watchLater()
     }
 }

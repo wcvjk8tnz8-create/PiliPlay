@@ -36,6 +36,8 @@ struct RootView: View {
             }
         }
         .background(Theme.bg.ignoresSafeArea())
+        .ppGlobalTypography()
+        .onAppear { PresetStore.shared.applyMissingKeys() }
         .sheet(isPresented: $showLogin) {
             LoginView().environmentObject(credentials)
         }

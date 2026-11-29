@@ -217,9 +217,22 @@ SnapAny 两条路径：网页版 `https://snapany.com/zh/bilibili`（复制链�
 **边界**：不伪造登录态、不篡改参数、不绕过会员鉴权与计费；
 清晰度以解析服务按该链接实际返回的为准。
 
-**已知差异（如实说明）**：SwiftUI 版尚未覆盖直播、番剧、双语字幕、
-弹幕屏蔽规则全集、应用内离线缓存等深层功能，这些仍在 Flutter 版；
-两端本地设置与登录态不共享（SwiftUI 用 UserDefaults + Keychain，Flutter 用 Hive）。
+### 0.2.0 全量补齐（不再是 Lite）
+
+SwiftUI 版已补齐 **21 项功能**（完整矩阵见
+`ios-swiftui/PiliPlay/Resources/Data/feature_matrix.json`）：直播、番剧与国创、
+双语字幕、弹幕屏蔽规则、推荐过滤、应用内离线缓存（分P批量/断点/字幕弹幕）、
+中英双字体、推荐设置预设、外链兼容卡片、稍后再看、18 个排行分区、
+功能总览页等。`我的 → 全部功能` 一页直达所有入口。
+
+**Core 零改动**：`ios-swiftui/PiliPlay/Core/` 全部文件、
+`Features/Login/LoginView.swift`（二维码与登录）、播放器与弹幕层
+均与首次 SwiftUI 版逐字一致；新增能力一律放在 `Extensions/`、
+`Services/`、新 `Features/` 与 `Resources/Data/`，用 extension 而非改原文件。
+
+**已知边界**：直播 FLV 直链在 iOS 上可能需交给系统打开；字幕依赖视频自带
+CC 轨；两端本地设置与登录态不共享（SwiftUI 用 UserDefaults + Keychain，
+Flutter 用 Hive）；不伪造登录态、不绕过会员鉴权与计费。
 
 
 ## 主题色

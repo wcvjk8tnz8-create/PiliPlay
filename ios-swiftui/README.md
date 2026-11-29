@@ -56,7 +56,47 @@ bash scripts/build_unsigned_ipa.sh \
 GitHub Actions（`.github/workflows/ios.yml`）会自动跑算法自检、
 静态检查、Archive、打包未签名 IPA 与 AltStore 源。
 
-## 已知差异
+## 0.2.0 全量补齐（不再是 Lite）
 
-直播、番剧、双语字幕、弹幕屏蔽规则全集、应用内离线缓存等
-仍在 Flutter 版；两端本地设置与登录态不共享。
+功能矩阵见 `Resources/Data/feature_matrix.json`，覆盖：
+首页/动态/历史/搜索/排行、**直播**、**番剧与国创**、**双语字幕**、
+**弹幕屏蔽规则**、**推荐过滤**、**应用内离线缓存**、**中英双字体**、
+**推荐设置预设**、**外链兼容卡片**、下载到本机（SnapAny）、
+播放与弹幕、扫码登录、个人中心、赞助与关于。
+
+`我的 → 全部功能` 一页可直达所有入口，避免藏太深。
+
+### Core 零改动保证
+
+`Core/`（BiliClient / BiliService / WBI / MD5 / DeviceIdentity /
+CredentialStore / Endpoints / Models）与
+`Features/Login/LoginView.swift`（二维码 + 登录）、
+`Features/Player/BiliPlayerView.swift`、`DanmakuLayer.swift`
+**一字未改**。新增能力全部放在：
+
+```
+Extensions/    LooseAccess / ExtraModels / BiliService+Extra
+Services/      SettingsStore / PresetStore / PiliPlayFont /
+               DanmakuFilterEngine / RecommendFilterEngine /
+               ExternalLinkOpener / SubtitleEngine /
+               OfflineDownloadManager / SnapAnyService / DeviceFileStore
+Features/      Live / PGC / Download / Settings / More / ...
+Resources/Data presets.json / zones.json / danmaku_rules.json /
+               subtitle_languages.json / feature_matrix.json / LICENSES.txt
+```
+
+## 体积说明
+
+原生 SwiftUI 不内嵌 Flutter 引擎，IPA 天然只有 1 MB 量级；
+0.84 MB 的 Lite 版是功能少，这一版补齐功能并内置资源后包体会上涨，
+但不会变成 25 MB —— 那是 Flutter 引擎的体积，不是功能多少的判据。
+
+## 已知边界
+
+- 直播直链由接口返回，部分直播间只给 FLV，iOS AVPlayer 可能播不了，
+  此时页面提供「打开直播间 / 复制链接」兜底
+- 字幕依赖视频本身有 CC 字幕轨，无轨则自动不显示
+- 离线缓存与「下载到本机」是两条独立功能，互不混淆
+- 两端本地设置与登录态不共享（SwiftUI 用 UserDefaults + Keychain，
+  Flutter 用 Hive）
+- 不伪造登录态、不绕过会员鉴权与计费

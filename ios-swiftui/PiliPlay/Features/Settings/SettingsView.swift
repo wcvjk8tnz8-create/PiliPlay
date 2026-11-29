@@ -47,6 +47,19 @@ struct SettingsView: View {
                     .foregroundStyle(Theme.textDim)
             }
 
+            Section("功能入口") {
+                NavigationLink("全部功能") { AllFeaturesView() }
+                NavigationLink("弹幕屏蔽") { DanmakuFilterView() }
+                NavigationLink("推荐过滤") { RecommendFilterView() }
+                NavigationLink("中英文字体") { TypographySettingsView() }
+                NavigationLink("双语字幕") { SubtitleSettingsView() }
+                NavigationLink("外部链接兼容") { LinkSettingsView() }
+                NavigationLink("推荐设置") { PresetView() }
+                NavigationLink("离线缓存") { OfflineCacheView() }
+                NavigationLink("直播") { LiveView() }
+                NavigationLink("番剧 / 国创") { PgcView() }
+            }
+
             Section("播放") {
                 Picker("默认清晰度", selection: $quality) {
                     ForEach(qualities, id: \.self) { q in
@@ -92,6 +105,15 @@ struct SettingsView: View {
                             .frame(width: 42, alignment: .trailing)
                     }
                 }
+            }
+
+            Section("下载") {
+                NavigationLink("下载到本机（SnapAny）") { DeviceDownloadView() }
+                NavigationLink("离线缓存队列") { OfflineCacheView() }
+                Text("「下载」是将 MP4 存到设备文件；「离线缓存」是应用内缓存。"
+                     + "两者独立，不伪造登录态、不绕过会员鉴权。")
+                    .font(.caption)
+                    .foregroundStyle(Theme.textDim)
             }
 
             Section("存储") {

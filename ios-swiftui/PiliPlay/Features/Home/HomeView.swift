@@ -99,7 +99,7 @@ struct HomeView: View {
                 fresh = try await BiliService.popular(page: 1)
                 hasMore = fresh.count >= 20
             }
-            items = fresh
+            items = RecommendFilterEngine.shared.apply(fresh)
             page = 1
         } catch let e {
             self.error = e.localizedDescription
@@ -115,7 +115,8 @@ struct HomeView: View {
             if next.isEmpty { hasMore = false }
             else {
                 let existing = Set(items.map(\.id))
-                items.append(contentsOf: next.filter { !existing.contains($0.id) })
+                let filtered = RecommendFilterEngine.shared.apply(next)
+                items.append(contentsOf: filtered.filter { !existing.contains($0.id) })
                 page += 1
             }
         } catch { /* 保留已有内容 */ }

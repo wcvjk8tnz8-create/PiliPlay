@@ -21,6 +21,9 @@ struct VideoDetailView: View {
     @State private var toast: String?
     @State private var liked = false
     @State private var coined = false
+    @State private var currentTime: Double = 0
+    @State private var zhCues: [SubtitleCue] = []
+    @State private var enCues: [SubtitleCue] = []
 
     private var item: VideoItem? { detail?.asItem }
 
@@ -34,11 +37,18 @@ struct VideoDetailView: View {
                         Task { await loadPlayback(cid: selectedCid, quality: q) }
                     },
                     onProgress: { sec in
+                        currentTime = sec
                         guard credentials.isLogin, selectedCid > 0 else { return }
                         Task { try? await BiliService.heartbeat(bvid: bvid, cid: selectedCid, progress: sec) }
                     }
                 )
                 .background(Color.black)
+                .overlay(alignment: .bottom) {
+                    let pair = SubtitleEngine.shared.merge(
+                        chinese: zhCues, english: enCues, at: currentTime
+                    )
+                    SubtitleOverlay(chinese: pair.0, english: pair.1)
+                }
 
                 if playLoading {
                     HStack { Spacer(); ProgressView(); Spacer() }
@@ -82,6 +92,7 @@ struct VideoDetailView: View {
             }
         }
         .task { await load() }
+        .task(id: selectedCid) { await loadSubtitles() }
         .refreshable { await load() }
         .sheet(isPresented: $showLogin) {
             LoginView().environmentObject(credentials)
@@ -266,7 +277,7 @@ struct VideoDetailView: View {
                 bvid: bvid, cid: cid, qn: qn ?? quality, fnval: 1
             )
             playData = data
-            danmakus = (try? await BiliService.danmaku(cid: cid)) ?? []
+            danmakus = DanmakuFilterEngine.shared.apply((try? await BiliService.danmaku(cid: cid)) ?? [])
         } catch let e {
             toast = e.localizedDescription
         }
@@ -374,4 +385,22 @@ struct CommentRow: View {
             }
         }
     }
+
+    private func loadSubtitles() async {
+        guard selectedCid > 0, SettingsStore.bool(SettingsStore.subtitleEnabled) else {
+            zhCues = []
+            enCues = []
+            return
+        }
+        let tracks = await BiliService.subtitleTracks(bvid: bvid, cid: selectedCid)
+        let zhLan = SettingsStore.string(SettingsStore.subtitleChinese)
+        let enLan = SettingsStore.string(SettingsStore.subtitleEnglish)
+        if let zh = tracks.first(where: { $0.lan.contains(zhLan) || $0.lanDoc.contains("中文") }) {
+            zhCues = await SubtitleEngine.shared.load(track: zh)
+        }
+        if let en = tracks.first(where: { $0.lan.contains(enLan) || $0.lanDoc.contains("English") }) {
+            enCues = await SubtitleEngine.shared.load(track: en)
+        }
+    }
+
 }
