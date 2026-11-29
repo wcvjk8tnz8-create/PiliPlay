@@ -2,6 +2,7 @@ import 'package:PiliPlus/utils/rules/jsonpath_mini.dart';
 import 'package:PiliPlus/utils/rules/rule_http.dart';
 import 'package:PiliPlus/utils/rules/rule_model.dart';
 import 'package:PiliPlus/utils/rules/xpath_mini.dart';
+import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' show parse;
 
 class RuleSearchItem {
@@ -54,19 +55,19 @@ abstract final class RuleEngine {
       keyword: kw,
       usePost: rule.usePost,
     );
-    final doc = parse(rep.text);
-    final cards = rule.searchList.trim().isEmpty
-        ? <dynamic>[doc]
+    final dom.Document doc = parse(rep.text);
+    final List<dom.Node> cards = rule.searchList.trim().isEmpty
+        ? <dom.Node>[doc]
         : MiniXPath.elements(doc, rule.searchList);
     final out = <RuleSearchItem>[];
     final seen = <String>{};
     for (final card in cards) {
       final names = rule.searchName.trim().isEmpty
           ? <String>[card.toString()]
-          : MiniXPath.values(card as dynamic, rule.searchName);
+          : MiniXPath.values(card, rule.searchName);
       final urls = rule.searchResult.trim().isEmpty
           ? <String>[]
-          : MiniXPath.values(card as dynamic, rule.searchResult);
+          : MiniXPath.values(card, rule.searchResult);
       if (names.isEmpty) continue;
       final name = names.first.trim();
       if (name.isEmpty || !seen.add(name)) continue;
@@ -133,19 +134,19 @@ abstract final class RuleEngine {
       urlTemplate: pageUrl,
       keyword: keyword,
     );
-    final doc = parse(rep.text);
-    final roads = rule.chapterRoads.trim().isEmpty
-        ? <dynamic>[doc]
+    final dom.Document doc = parse(rep.text);
+    final List<dom.Node> roads = rule.chapterRoads.trim().isEmpty
+        ? <dom.Node>[doc]
         : MiniXPath.elements(doc, rule.chapterRoads);
     final out = <RuleChapter>[];
     final seen = <String>{};
     for (final road in roads) {
       final urls = rule.chapterResult.trim().isEmpty
           ? <String>[]
-          : MiniXPath.values(road as dynamic, rule.chapterResult);
+          : MiniXPath.values(road, rule.chapterResult);
       final names = rule.chapterName.trim().isEmpty
           ? <String>[]
-          : MiniXPath.values(road as dynamic, rule.chapterName);
+          : MiniXPath.values(road, rule.chapterName);
       for (var i = 0; i < urls.length; i++) {
         final link = RuleHttp.abs(rule.baseURL, urls[i]);
         if (link.isEmpty || !seen.add(link)) continue;
