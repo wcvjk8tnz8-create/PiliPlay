@@ -10,8 +10,7 @@ abstract final class MiniJsonPath {
       final c = s[i];
       if (c == '.') {
         var j = i + 1;
-        while (j < s.length &&
-            (RegExp(r'[A-Za-z0-9_\-]').hasMatch(s[j]))) {
+        while (j < s.length && _isKeyChar(s.codeUnitAt(j))) {
           j++;
         }
         if (j == i + 1) {
@@ -74,6 +73,13 @@ abstract final class MiniJsonPath {
   }
 
   /// 把结果里嵌套的 List 摊平一层（API 规则常返回 `[[...],[...]]`）。
+  static bool _isKeyChar(int c) =>
+      (c >= 65 && c <= 90) ||
+      (c >= 97 && c <= 122) ||
+      (c >= 48 && c <= 57) ||
+      c == 95 ||
+      c == 45;
+
   static List<dynamic> flatten(List<dynamic> input) {
     final out = <dynamic>[];
     for (final e in input) {
