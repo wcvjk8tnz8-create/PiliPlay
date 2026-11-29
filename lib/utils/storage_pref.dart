@@ -1313,8 +1313,9 @@ abstract final class Pref {
       )];
 
   /// 二级页面侧滑返回（iOS / macOS）。预设开启，改完即时生效。
+  /// 直接用字符串字面量做 Hive key，避免与上游 setting key 常量表耦合。
   static bool get enableSwipeBack =>
-      _setting.get(SettingBoxKey.enableSwipeBack, defaultValue: true);
+      _setting.get('enableSwipeBack', defaultValue: true);
 
   static bool get enableQuickDouble =>
       _setting.get(SettingBoxKey.enableQuickDouble, defaultValue: true);

@@ -6,19 +6,26 @@
 
 ## 0.1.2.3-beta：恢复二级页面侧滑返回
 
-0.1.0.1-beta 为了满足「预设 Cupertino 但不要侧滑」，把 iOS / macOS 的
-`PageTransitionsBuilder` 换成了 `ZoomPageTransitionsBuilder`。Zoom 不带
-iOS 边缘手势检测器，结果**所有**二级页面都滑不动了。这版修回来：
+0.1.0 基线的 `pageTransitionsTheme` **只配置了 Android**，没有覆盖
+iOS / macOS —— `PageTransitionsTheme` 的默认 builder 在这两个平台就是
+Cupertino 转场，自带边缘侧滑手势。0.1.0.1-beta 为了满足「预设 Cupertino
+但不要侧滑」，把 iOS / macOS 显式覆盖成了 `ZoomPageTransitionsBuilder`，
+Zoom 不带手势检测器，结果**所有**二级页面都滑不动了。
 
-| 路径 | 修法 |
-|---|---|
-| MaterialPageRoute | iOS/macOS 换回 `CupertinoPageTransitionsBuilder`（官方实现，内含 `_CupertinoBackGestureDetector`） |
-| GetPageRoute | iOS 且动画预设为 native 时，`defaultTransition` 用 `Transition.cupertino`，`CupertinoPageRoute` 自带手势 |
+这版的正确修法是**不覆盖默认值**：
 
-**设置 → 外观 → 二级页面侧滑返回**：预设开启，关掉就回到以前的无手势
-Zoom 模式。改完 `ThemeUtils.applyNow()` + 同步 `Get.rootController
-.defaultTransition`，**即时生效不用重启**（已入栈的页面保持原动画，
-新打开的二级页面立即生效）。
+| 开关 | builders 里 iOS/macOS | 效果 |
+|---|---|---|
+| 开启（预设） | 不写 | 默认 Cupertino 转场，左边缘右滑可关闭二级页面 |
+| 关闭 | `ZoomPageTransitionsBuilder` | 回到以前的无手势模式 |
+
+`GetX` 保持 `Transition.native`，它会走
+`Theme.of(context).pageTransitionsTheme`，正是上面这条路径；改成
+`Transition.cupertino` 反而会绕过默认 builder，所以没有动它。
+
+**设置 → 外观 → 二级页面侧滑返回**：改完 `ThemeUtils.applyNow()`
+立即重建主题，**即时生效不用重启**（已入栈页面保持原动画，新打开的
+二级页面立即生效）。Hive key 直接用字符串字面量，不新增常量。
 
 回复页侧滑关闭（`slideDismissReplyPage`）仍按之前要求保持预设 `false`，
 没有擅自打开。底部弹出的评论面板属于 BottomSheet，本来就不走页面侧滑。

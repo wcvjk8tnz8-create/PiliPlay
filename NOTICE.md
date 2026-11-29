@@ -146,13 +146,17 @@
   版本 0.1.2.1-beta → 0.1.2.2-beta。
 
 0.1.2.3-beta：恢复 iOS / macOS 二级页面侧滑返回。
-  `lib/utils/theme_utils.dart` 的 iOS/macOS `PageTransitionsBuilder` 由
-  `ZoomPageTransitionsBuilder` 改回 `CupertinoPageTransitionsBuilder`
-  （受新增开关控制）；`lib/main.dart` 在 iOS 且动画预设为 native 时
-  将 GetX `defaultTransition` 设为 `Transition.cupertino`。
-  新增 `SettingBoxKey.enableSwipeBack` / `Pref.enableSwipeBack`
-  （预设 true），出厂 JSON 与 Dart fallback 同步，
-  `lib/pages/setting/models/style_settings.dart` 加入可即时生效的开关。
+  查 git 历史确认 0.1.0 基线只配置了 Android builder，iOS/macOS 走
+  `PageTransitionsTheme` 默认 Cupertino 转场（自带边缘手势）；
+  0.1.0.1-beta 的显式 Zoom 覆盖才是问题根因。
+  `lib/utils/theme_utils.dart` 改为**不覆盖** iOS/macOS，
+  仅在新增开关关闭时才覆盖回 `ZoomPageTransitionsBuilder`；
+  `lib/main.dart` 保持 `defaultTransition: Pref.pageTransition`
+  （native 会走 ThemeData，改 Transition.cupertino 反而绕过默认）。
+  新增 `Pref.enableSwipeBack`（预设 true，Hive key 用字符串字面量），
+  出厂 JSON 与 Dart fallback 同步写入 `enableSwipeBack: true`；
+  `lib/pages/setting/models/style_settings.dart` 加入调用
+  `ThemeUtils.applyNow()` 的即时生效开关。未新增 SettingBoxKey 常量。
   `slideDismissReplyPage` 预设仍为 false，未改动。
   版本 0.1.2.2-beta → 0.1.2.3-beta。
 
