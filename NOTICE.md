@@ -201,6 +201,17 @@
   的参数是 `SlottedContainerRenderObjectMixin<MainType, RenderBox>`
   而非 `RenderObject`，改用 `covariant _RenderMainLayout` 以匹配父类签名。
 
+0.1.2.7-beta：底栏模式补回常驻搜索键。
+  `lib/pages/home/view.dart` 在标签栏那一行右侧新增
+  `_compactSearchEntry()`（36px 放大镜，用 Obx 订阅
+  `MainController.navLayoutTick`，仅 `useBottomNav` 时显示，
+  侧边栏模式返回零宽避免重复），不额外增加布局高度、
+  不受 `hideTopBar` 滚动收起影响；抽出 `_openSearch()`
+  供大搜索框与小按钮共用 `hintText` 参数逻辑。
+  `customAppBar()` 的显示条件保持原样，竖屏观感不变；
+  `MainLayout` 与底栏避让逻辑未改，底层 `lib/http/` 及所有核心模块未动。
+  版本 0.1.2.6-beta → 0.1.2.7-beta。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。

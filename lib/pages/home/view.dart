@@ -73,15 +73,27 @@ class _HomePageState extends CommonPageState<HomePage>
           ),
         ),
       );
-      if (_homeController.hideTopBar &&
-          _mainController.barHideType == .instant) {
-        tabBar = Material(
-          color: _colorScheme.surface,
-          child: tabBar,
-        );
-      }
     } else {
       tabBar = const SizedBox(height: 6);
+    }
+
+    // 0.1.2.7-beta：底栏模式常驻搜索键。
+    // 搜索图标原本只在侧边栏的 userAndSearchVertical() 里，改成底栏
+    // （含横屏）后侧栏不再渲染，首页 customAppBar 又只在竖屏显示，
+    // 加上 hideTopBar 滚动收起，搜索入口会整个消失。
+    // 这里复用标签栏那一行右侧，不额外占高度，也不随滚动隐藏。
+    tabBar = Row(
+      children: [
+        Expanded(child: tabBar),
+        _compactSearchEntry(),
+      ],
+    );
+    if (_homeController.hideTopBar &&
+        _mainController.barHideType == .instant) {
+      tabBar = Material(
+        color: _colorScheme.surface,
+        child: tabBar,
+      );
     }
     return HomePreviewScope(
       enabled: widget.preview,
@@ -155,6 +167,52 @@ class _HomePageState extends CommonPageState<HomePage>
     );
   }
 
+  /// 统一搜索入口（大搜索框与常驻小按钮共用 hintText 逻辑）。
+  void _openSearch() {
+    Get.toNamed(
+      '/search',
+      parameters: _homeController.enableSearchWord
+          ? {'hintText': _homeController.defaultSearch.value}
+          : null,
+    );
+  }
+
+  /// 标签栏右侧的常驻紧凑搜索键。
+  ///
+  /// 用 Obx 订阅 navLayoutTick：切换底栏 / 侧边栏形态时立即跟着变，
+  /// 侧栏模式返回零宽（侧栏自带放大镜，不重复）。
+  Widget _compactSearchEntry() {
+    return Obx(() {
+      _mainController.navLayoutTick.value;
+      if (!_mainController.useBottomNav) {
+        return const SizedBox.shrink();
+      }
+      return Padding(
+        padding: const EdgeInsets.only(right: 8, bottom: 2),
+        child: SizedBox(
+          width: 36,
+          height: 36,
+          child: IconButton(
+            tooltip: '搜索',
+            style: IconButton.styleFrom(
+              padding: EdgeInsets.zero,
+              backgroundColor:
+                  _colorScheme.onSecondaryContainer.withValues(alpha: 0.05),
+              shape: const CircleBorder(),
+            ),
+            onPressed: _openSearch,
+            icon: Icon(
+              Icons.search_outlined,
+              size: 20,
+              color: _colorScheme.onSecondaryContainer,
+              semanticLabel: '搜索',
+            ),
+          ),
+        ),
+      );
+    });
+  }
+
   Widget searchBar() {
     const borderRadius = BorderRadius.all(Radius.circular(25));
     return Expanded(
@@ -168,12 +226,7 @@ class _HomePageState extends CommonPageState<HomePage>
             splashColor: _colorScheme.primaryContainer.withValues(
               alpha: 0.3,
             ),
-            onTap: () => Get.toNamed(
-              '/search',
-              parameters: _homeController.enableSearchWord
-                  ? {'hintText': _homeController.defaultSearch.value}
-                  : null,
-            ),
+            onTap: _openSearch,
             child: Row(
               children: [
                 const SizedBox(width: 14),
