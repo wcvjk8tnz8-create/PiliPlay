@@ -16,4 +16,4 @@
 - APK：`PiliPlay_android_<VERSION>_<abi>.apk`
 - 关于页：`… · Beta`
 
-当前：**0.1.2.3-beta**（恢复 iOS 二级页面侧滑返回；0.1.2.2-beta 为自动进入 Shorts 预设关闭、可在设置里开启；0.1.2.1-beta 为抖音互动，0.1.2-beta 为 Shorts 模式，0.1.1-beta 为投稿与规则引擎）。
+当前：**0.1.2.4-beta**（横屏 / 平板也用胶囊底栏；0.1.2.3-beta 为恢复 iOS 二级页面侧滑返回；0.1.2.2-beta 为自动进入 Shorts 预设关闭、可在设置里开启；0.1.2.1-beta 为抖音互动，0.1.2-beta 为 Shorts 模式，0.1.1-beta 为投稿与规则引擎）。

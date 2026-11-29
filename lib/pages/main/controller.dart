@@ -38,6 +38,10 @@ class MainController extends GetxController
   late final bool hideBottomBar;
   late final barHideType = Pref.barHideType;
   bool useBottomNav = false;
+
+  /// 主框架布局刷新信号。设置里改「横屏也用底部导航栏」时 +1，
+  /// MainApp.build 订阅它并立即重算 useBottomNav，不用重启。
+  final RxInt navLayoutTick = 0.obs;
   late dynamic controller;
   final RxInt selectedIndex = 0.obs;
 

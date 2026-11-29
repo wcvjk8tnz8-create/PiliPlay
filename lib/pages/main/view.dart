@@ -74,14 +74,7 @@ class _MainAppState extends PopScopeState<MainApp>
         );
       }
     }
-    if (!_mainController.useSideBar) {
-      final size = MediaQuery.sizeOf(context);
-      if (Pref.autoSideBar) {
-        _mainController.useBottomNav = size.width < Pref.sideBarThreshold;
-      } else {
-        _mainController.useBottomNav = size.isPortrait;
-      }
-    }
+    _syncNavLayout(context);
   }
 
   @override
@@ -324,7 +317,12 @@ class _MainAppState extends PopScopeState<MainApp>
 
   @override
   Widget build(BuildContext context) {
-    Widget child;
+    return Obx(() {
+      // 订阅布局 tick：设置里改「横屏也用底部导航栏」时即时重建主框架。
+      _mainController.navLayoutTick.value;
+      _syncNavLayout(context);
+
+      Widget child;
     if (_mainController.mainTabBarView) {
       child = TabBarView(
         controller: _mainController.controller,
@@ -394,7 +392,29 @@ class _MainAppState extends PopScopeState<MainApp>
       );
     }
 
-    return child;
+      return child;
+    });
+  }
+
+  /// 决定这一帧用底栏还是侧边栏。
+  ///
+  /// 上游默认：横屏 / 宽屏自动切成左侧边栏（size.isPortrait）。
+  /// 新增开关 alwaysBottomNav 预设开启，横屏也保持图3那种居中胶囊底栏；
+  /// 关掉才回到上游的方向 / 宽度判断。用户手动开启「改用侧边栏」时
+  /// 优先级最高，仍然强制侧边栏。
+  void _syncNavLayout(BuildContext context) {
+    if (_mainController.useSideBar) {
+      _mainController.useBottomNav = false;
+      return;
+    }
+    if (Pref.alwaysBottomNav) {
+      _mainController.useBottomNav = true;
+      return;
+    }
+    final size = MediaQuery.sizeOf(context);
+    _mainController.useBottomNav = Pref.autoSideBar
+        ? size.width < Pref.sideBarThreshold
+        : size.isPortrait;
   }
 
   Widget _gradientBg() {

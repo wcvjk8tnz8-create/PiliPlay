@@ -1317,6 +1317,11 @@ abstract final class Pref {
   static bool get enableSwipeBack =>
       _setting.get('enableSwipeBack', defaultValue: true);
 
+  /// 横屏 / 宽屏仍然使用底部悬浮胶囊栏，而不是自动切成左侧边栏。
+  /// 预设开启；改完由 MainController.navLayoutTick 即时生效，不用重启。
+  static bool get alwaysBottomNav =>
+      _setting.get('alwaysBottomNav', defaultValue: true);
+
   static bool get enableQuickDouble =>
       _setting.get(SettingBoxKey.enableQuickDouble, defaultValue: true);
 

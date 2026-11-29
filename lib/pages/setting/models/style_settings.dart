@@ -85,6 +85,14 @@ List<SettingsModel> get styleSettings => [
     needReboot: true,
   ),
   SwitchModel(
+    title: '横屏也用底部导航栏',
+    subtitle: '预设开启：横屏 / 宽屏仍显示居中悬浮胶囊底栏，不再自动切成左侧边栏；关闭则恢复按屏幕方向自动切换（即时生效）',
+    leading: const Icon(Icons.call_to_action_outlined),
+    setKey: 'alwaysBottomNav',
+    defaultVal: true,
+    onChanged: _onNavLayoutChanged,
+  ),
+  SwitchModel(
     title: '自动侧边栏切换',
     subtitle: '屏幕较宽时（如折叠屏展开）自动改用侧边栏。点击自定义触发宽度。',
     leading: const Icon(Icons.vertical_split_outlined),
@@ -747,6 +755,13 @@ void _showSpringDialog(BuildContext context, _) {
 /// 侧滑开关改完立即重建主题，新打开的二级页面即时生效，不用重启。
 void _onSwipeBackChanged(bool enabled) {
   ThemeUtils.applyNow();
+}
+
+/// 导航形态开关改完立即重建主框架，不用重启。
+void _onNavLayoutChanged(bool enabled) {
+  if (Get.isRegistered<MainController>()) {
+    Get.find<MainController>().navLayoutTick.value++;
+  }
 }
 
 Future<void> _showTransitionDialog(

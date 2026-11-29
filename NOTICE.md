@@ -160,6 +160,19 @@
   `slideDismissReplyPage` 预设仍为 false，未改动。
   版本 0.1.2.2-beta → 0.1.2.3-beta。
 
+0.1.2.4-beta：横屏 / 平板也使用底部悬浮胶囊栏。
+  `lib/pages/main/controller.dart` 新增 `RxInt navLayoutTick`；
+  `lib/pages/main/view.dart` 把方向判断抽成 `_syncNavLayout()`，
+  并让 `build` 用 `Obx` 订阅 tick 即时重建主框架。
+  新增 `Pref.alwaysBottomNav`（预设 true，Hive key 用字符串字面量），
+  出厂 JSON 与 Dart fallback 同步写入 `alwaysBottomNav: true`；
+  `lib/pages/setting/models/style_settings.dart` 加入
+  「横屏也用底部导航栏」开关，改完立即生效不用重启。
+  底栏仍是原有 `FloatingNavigationBar`，未更换控件；
+  `useSideBar` / `autoSideBar` / `sideBarThreshold` 的上游逻辑保留，
+  仅在本开关关闭时才生效。
+  版本 0.1.2.3-beta → 0.1.2.4-beta。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。

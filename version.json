@@ -1,12 +1,12 @@
 {
-  "version": "0.1.2.3-beta",
+  "version": "0.1.2.4-beta",
   "channel": "beta",
   "major": 0,
   "minor": 1,
   "patch": 2,
-  "small": 3,
-  "platform": "0.1.0+7",
-  "iosTag": "ios-v0.1.2.3-beta",
-  "androidTag": "android-v0.1.2.3-beta",
+  "small": 4,
+  "platform": "0.1.0+8",
+  "iosTag": "ios-v0.1.2.4-beta",
+  "androidTag": "android-v0.1.2.4-beta",
   "updated": "2026-11-29"
 }
