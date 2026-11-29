@@ -45,6 +45,19 @@ jobs:
         shell: pwsh
         run: lib/scripts/patch.ps1 iOS
 
+      # Flutter 首次启用 SPM 会改写 project.pbxproj，可能把
+      # CODE_SIGNING_ALLOWED / REQUIRED 冲回 YES，导致 --no-codesign
+      # 仍报 "requires a selected Development Team"。这里显式兜底。
+      - name: 关闭 Xcode 签名要求（未签名 IPA）
+        run: |
+          PBX="ios/Runner.xcodeproj/project.pbxproj"
+          if [ -f "$PBX" ]; then
+            sed -i '' 's/CODE_SIGNING_ALLOWED = YES;/CODE_SIGNING_ALLOWED = NO;/g' "$PBX" || true
+            sed -i '' 's/CODE_SIGNING_REQUIRED = YES;/CODE_SIGNING_REQUIRED = NO;/g' "$PBX" || true
+            sed -i '' 's/DEVELOPMENT_TEAM = [^;]*;/DEVELOPMENT_TEAM = "";/g' "$PBX" || true
+            echo "✓ 已关闭签名要求"
+          fi
+
       - name: 构建（完整日志落盘）
         run: |
           set -euo pipefail
