@@ -5,6 +5,7 @@ import 'package:PiliPlus/build_config.dart';
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/common/style.dart';
+import 'package:PiliPlus/common/style/liquid_glass.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/dialog/export_import.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
@@ -256,20 +257,24 @@ Commit Hash: ${BuildConfig.commitHash}''',
               color: _forceInAppLinks ? theme.colorScheme.primary : outline,
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: LiquidGlassShowcase(),
+          ),
           ListTile(
             onTap: () {
               final v = !_swiftUIStyle;
               GStorage.setting.put('swiftUIStyle', v);
               setState(() => _swiftUIStyle = v);
               SmartDialog.showToast(
-                v ? '已开启 SwiftUI 观感，重启应用后完全生效' : '已恢复原生 Flutter 观感',
+                v ? '已开启液态玻璃，重启应用后完全生效' : '已恢复默认 Flutter 观感',
               );
             },
             leading: const Icon(Icons.auto_awesome_outlined),
-            title: const Text('SwiftUI 风格界面'),
+            title: const Text('液态玻璃界面'),
             subtitle: Text(
               '当前${_swiftUIStyle ? "开启" : "关闭"} · 默认 iOS 开、Android 关\n'
-              '仅调整控件外观，接口 / 登录 / 二维码不受影响',
+              '彩色渐变底 + 模糊增艳 + 液体折射 + 内发光，仍是 Flutter',
               style: subTitleStyle,
             ),
             trailing: Icon(

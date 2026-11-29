@@ -168,12 +168,12 @@ guest 调 openURL
 
 ## 版本
 
-当前版本 **0.2.0**（完整记录见 [`VERSIONING.md`](VERSIONING.md)）。
+当前版本 **0.2.1**（完整记录见 [`VERSIONING.md`](VERSIONING.md)）。
 
 ```bash
 python3 scripts/bump.py small    # 小改动 → 0.0.1.1
 python3 scripts/bump.py major    # 大改动 → 0.0.2
-python3 scripts/bump.py huge     # 超大改动 → 0.2.0
+python3 scripts/bump.py huge     # 超大改动 → 0.3.0
 ```
 
 版本机制只作用于 `PiliPlay`；`smoothbili` Web 仓库已废弃归档，不再参与迭代。
@@ -182,57 +182,54 @@ python3 scripts/bump.py huge     # 超大改动 → 0.2.0
 
 > **注意**：`smoothbili` Web 仓库已废弃归档，本项目是唯一活跃仓库。
 
-## 双前端（0.2.0）
+## 单前端（0.2.1）：Flutter + 液态玻璃
 
-| 平台 | 前端 | 目录 | 构建 |
-|---|---|---|---|
-| **iOS** | **原生 SwiftUI**（Liquid Glass 观感） | [`ios-swiftui/`](ios-swiftui/) | `ios.yml` |
-| **Android** | Flutter（保持原样） | 仓库根 `lib/` | `android.yml` |
+| 平台 | 前端 | 构建 |
+|---|---|---|
+| **iOS** | **Flutter** | `ios.yml`（`flutter build ios`） |
+| **Android** | Flutter | `android.yml` |
 
-**布局**参考用户给的截图：左侧边栏 / 顶部胶囊标签栏两种形态可切换，
-五个 tab（首页 / 动态 / 历史记录 / 我的 / 搜索）、选中态玻璃胶囊、
-未登录时中央「登录后使用此功能」空状态。**不使用彩色渐变背景**，
-底色为纯深色。功能按当前 Flutter 版补齐：推荐/热门/排行、动态、历史、
-搜索（热搜/联想/排序/时长）、视频详情（分P/三连/评论/相关）、
-AVPlayer + Canvas 弹幕、扫码登录、UP 主空间、设置、赞助、下载到本机。
+### 为什么弃用原生 SwiftUI 版
 
-> 0.1.0 曾把 iOS 做成「Flutter 里套 SwiftUI 观感」，本版按用户要求改回
-> **真的原生 SwiftUI**。Core（接口 / WBI / buvid 激活 / bili_ticket /
-> dm_img / 二维码 / 登录 / 凭据 / Keychain）一行未动，只在 Views 层扩展。
+0.2.0 交付的 `ios-swiftui/` 原生工程**一直取不到登录 Cookie**：
+B 站新版把 `SESSDATA` / `DedeUserID` 放在扫码轮询响应的
+`Set-Cookie` 头里，而那份 SwiftUI 实现只解析了 `data.url` 的查询参数，
+且用 `URLSession` 时没有把响应头带回解析层。Flutter 上游已正确合并
+两条通道，登录一直正常。
+
+**0.2.1 起 iOS 改回 Flutter，`ios-swiftui/` 目录已从交付中移除。**
+二维码、WBI、buvid 激活、bili_ticket、dm_img、登录与凭据全部沿用
+Flutter 上游，未做任何改动。
+
+### 液态玻璃（Liquid Glass）观感
+
+按用户给的 CSS 规范逐项复刻，**仍是 Flutter**：
+
+| CSS | Flutter 实现 |
+|---|---|
+| `.bg` 四团 radial-gradient + linear(160deg) | `LiquidGlassBackgroundPainter` |
+| `backdrop-filter: blur(1.5px)` | `BackdropFilter(ImageFilter.blur)` |
+| `saturate(170%) brightness(1.08)` | 白色玻璃渐变 + 折射高光近似（BackdropFilter 只直接暴露 blur） |
+| `feTurbulence` + `feDisplacementMap` | `LiquidDistortionPainter`：确定性噪声颗粒 + 正弦扰动高光带 |
+| `.glass::after` 内阴影 / 高光 | `LiquidGlassSurfacePainter`：两处径向高光 + 1px 内圈描边 |
+| 圆形玻璃球 | `LiquidGlassOrb` |
+| 顶部胶囊标签栏 | `LiquidGlassCapsuleBar` |
+
+实现文件：
+`lib/common/style/liquid_glass.dart`（组件）、
+`lib/common/style/liquid_glass_style.dart`（ThemeData）、
+`lib/main.dart` 的 `LiquidGlassShell`（全局渐变底 + 折射层）。
+
+**关于页 →「液态玻璃界面」**可即时开关，下方有玻璃球 + 胶囊栏预览。
+默认 iOS 开启、Android 关闭（Android 可手动打开）。
+仅视图层改动，接口 / 登录 / 二维码 / 播放器 / 数据层不受影响。
 
 ### 下载 = 直接到本机（SnapAny）
 
-之前应用内「缓存」和「下载」混用，容易找不到。现在语义拆开：
-
-| 名称 | 行为 |
-|---|---|
-| **下载到本机** | 通过 SnapAny 把 MP4 存到设备文件（iOS：`Documents/PiliPlay Downloads`，「文件」App 可见；Android/桌面：脚本输出到指定目录） |
-| **离线缓存（应用内）** | 原有的分P批量 / 断点 / 字幕弹幕一起存，仍在 Flutter 版完整实现 |
-
-SnapAny 两条路径：网页版 `https://snapany.com/zh/bilibili`（复制链接粘贴即可），
-或官方 REST API `POST https://api.snapany.com/openapi/v1/extract/post`
-（Key 在 `platform.snapany.com` 自建，新用户 50 次免费额度，只存本机）。
-脚本：[`scripts/snapany_download.py`](scripts/snapany_download.py)。
-
-**边界**：不伪造登录态、不篡改参数、不绕过会员鉴权与计费；
-清晰度以解析服务按该链接实际返回的为准。
-
-### 0.2.0 全量补齐（不再是 Lite）
-
-SwiftUI 版已补齐 **21 项功能**（完整矩阵见
-`ios-swiftui/PiliPlay/Resources/Data/feature_matrix.json`）：直播、番剧与国创、
-双语字幕、弹幕屏蔽规则、推荐过滤、应用内离线缓存（分P批量/断点/字幕弹幕）、
-中英双字体、推荐设置预设、外链兼容卡片、稍后再看、17 个排行分区、
-功能总览页等。`我的 → 全部功能` 一页直达所有入口。
-
-**Core 零改动**：`ios-swiftui/PiliPlay/Core/` 全部文件、
-`Features/Login/LoginView.swift`（二维码与登录）、播放器与弹幕层
-均与首次 SwiftUI 版逐字一致；新增能力一律放在 `Extensions/`、
-`Services/`、新 `Features/` 与 `Resources/Data/`，用 extension 而非改原文件。
-
-**已知边界**：直播 FLV 直链在 iOS 上可能需交给系统打开；字幕依赖视频自带
-CC 轨；两端本地设置与登录态不共享（SwiftUI 用 UserDefaults + Keychain，
-Flutter 用 Hive）；不伪造登录态、不绕过会员鉴权与计费。
+「下载到本机」通过 SnapAny 网页版或官方 REST API 把 MP4 存到设备文件；
+「离线缓存（应用内）」是另一项功能，两条独立、不再混用。
+Key 由用户自己在 `platform.snapany.com` 创建，只存本机。
+不伪造登录态、不绕过会员鉴权与计费。
 
 
 ## 主题色

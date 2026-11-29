@@ -132,6 +132,27 @@
     `lib/` 下 Flutter 文件本轮零改动，Android 产物原样有效。
     版本仍 0.2.0，覆盖同 tag 产物。
 
+22. 0.2.1：iOS 交付**改回 Flutter**。0.2.0 的原生 SwiftUI 版因
+    `Set-Cookie` 响应头未解析，登录一直取不到 Cookie，用户判定不可用，
+    本版起 `ios-swiftui/` 整个目录移除，`.github/workflows/ios.yml`
+    恢复 `flutter build ios` 出包。二维码 / WBI / buvid / bili_ticket /
+    dm_img / 登录 / 凭据沿用 Flutter 上游，未改动。
+23. 液态玻璃观感（**仍是 Flutter**）：新增
+    `lib/common/style/liquid_glass.dart`
+    （`LiquidGlassBackgroundPainter` / `LiquidDistortionPainter` /
+    `LiquidGlassSurfacePainter` / `LiquidGlassSurface` / `LiquidGlassOrb` /
+    `LiquidGlassCapsuleBar` / `LiquidGlassShell` / `LiquidGlassShowcase`）
+    与 `lib/common/style/liquid_glass_style.dart`（ThemeData 适配）。
+    改 `lib/utils/theme_utils.dart` 两行切到 `LiquidGlassStyle.apply`、
+    `lib/main.dart` 两行挂 `LiquidGlassShell`、
+    `lib/pages/about/view.dart`（开关文案 + 预览卡片）、
+    `lib/common/widgets/swiftui/sections.dart`（分组容器改用玻璃）。
+    对照用户提供的 CSS：彩色 radial-gradient 底、backdrop blur、
+    saturate/brightness 近似、feTurbulence/feDisplacementMap 近似、
+    内发光与 1px 高光边。**纯视图层**，不碰接口 / 登录 / 二维码 /
+    播放器 / 弹幕 / Hive 数据层。
+24. 版本 0.2.0 → 0.2.1（大改动）。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。
