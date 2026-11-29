@@ -16,8 +16,6 @@ import 'package:html/dom.dart' as dom;
 /// searchList / chapterRoads 节点的路径，所以 [values] 的 root 直接传
 /// 那个 Element；`//` 开头表示在该子树内做后代查找。
 abstract final class MiniXPath {
-  static const String _defaultUa = '';
-
   static List<dom.Element> elements(dom.Node root, String xpath) =>
       _evaluate(root, xpath).elements;
 
