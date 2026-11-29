@@ -141,17 +141,17 @@ class _CustomRulesPageState extends State<CustomRulesPage> {
             ),
           ),
           ListTile(
-            leading: const Icon(Icons.paste_outlined),
+            leading: const Icon(Icons.content_paste_outlined),
             title: const Text('从剪贴板导入'),
             onTap: _importFromClipboard,
           ),
           ListTile(
-            leading: const Icon(Icons.output_outlined),
+            leading: const Icon(Icons.file_download_outlined),
             title: const Text('导出全部规则（复制 JSON）'),
             onTap: _export,
           ),
           ListTile(
-            leading: const Icon(Icons.delete_sweep_outlined),
+            leading: const Icon(Icons.delete_forever_outlined),
             title: const Text('清空全部规则'),
             onTap: _clear,
           ),
