@@ -38,6 +38,19 @@ struct SubtitleOverlay: View {
     let chinese: String
     let english: String
 
+    init(chinese: String, english: String) {
+        self.chinese = chinese
+        self.english = english
+    }
+
+    init(chineseCues: [SubtitleCue], englishCues: [SubtitleCue], time: Double) {
+        let pair = SubtitleEngine.shared.merge(
+            chinese: chineseCues, english: englishCues, at: time
+        )
+        self.chinese = pair.0
+        self.english = pair.1
+    }
+
     private var fontSize: CGFloat {
         CGFloat(SettingsStore.double(SettingsStore.subtitleFontSize))
     }
