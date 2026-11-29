@@ -41,6 +41,7 @@ class _UploadPageState extends State<UploadPage> {
   final _title = TextEditingController();
   final _desc = TextEditingController();
   final _tag = TextEditingController();
+  final _source = TextEditingController();
 
   String? _path;
   String? _fileName;
@@ -55,6 +56,7 @@ class _UploadPageState extends State<UploadPage> {
     _title.dispose();
     _desc.dispose();
     _tag.dispose();
+    _source.dispose();
     super.dispose();
   }
 
@@ -91,6 +93,10 @@ class _UploadPageState extends State<UploadPage> {
       SmartDialog.showToast('请填标题');
       return;
     }
+    if (_copyright == 2 && _source.text.trim().isEmpty) {
+      SmartDialog.showToast('转载请填写来源链接');
+      return;
+    }
     if (!Accounts.main.isLogin) {
       SmartDialog.showToast('请先登录 B 站账号');
       return;
@@ -108,6 +114,7 @@ class _UploadPageState extends State<UploadPage> {
       desc: _desc.text.trim(),
       tag: _tag.text.trim(),
       copyright: _copyright,
+      source: _source.text.trim(),
       onProgress: (v) {
         if (mounted) setState(() => _progress = v);
       },
@@ -190,6 +197,17 @@ class _UploadPageState extends State<UploadPage> {
             ],
           ),
           const SizedBox(height: 12),
+          if (_copyright == 2) ...[
+            const SizedBox(height: 12),
+            TextField(
+              controller: _source,
+              enabled: !_busy,
+              decoration: const InputDecoration(
+                labelText: '转载来源（必填，原视频链接）',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
           TextField(
             controller: _desc,
             enabled: !_busy,

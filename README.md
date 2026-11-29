@@ -1,8 +1,48 @@
-# PiliPlay · 0.2.1-beta
+# PiliPlay · 0.2.2-beta
 
 > **Beta 渠道**：所有版本、tag、IPA / APK 文件名都带 `-beta`。
-> 小改 `0.2.2-beta` / 大改 `0.3.0-beta` / 超大改 `1.0.0-beta`。
+> 小改 `0.2.3-beta` / 大改 `0.3.0-beta` / 超大改 `1.0.0-beta`。
 > 版本只有三段（第四段已取消），关于页显示与 `VERSION` 同源，由 `scripts/check_version.py` 在 CI 强制校验。
+
+## 0.2.2-beta：修「投稿不了视频」
+
+截图报错 `preupload 未返回地址：{OK: 1, auth: ..., endpoint: ...}` ——
+其实 **B 站已经成功返回了所有上传参数**，只是新版 preupload
+（`probe_version 20221109`）不再给 `url` 字段，改成：
+
+```
+endpoint   //upos-cs-upcdnbda2.bilivideo.com
+endpoints  [多条 CDN 线路]
+cdn        %2F%2Fupos-cs-upcdnbda2.bilivideo.com
+upos_uri   upos://ugcever/n261129ad2ms81rixtjdh37i3hx4i64x.mp4
+put_query  os=upos&profile=ugcupos%2Fbup
+auth       ak=...&sign=...
+```
+
+旧实现只读 `pd['url']`，判空后直接把整个响应 dump 出来。现在按官方
+UPOS 协议拼上传地址，并兼容老版 `url` 响应：
+
+```
+https:{endpoint}/{upos_uri 去掉 upos://}?{put_query}
+```
+
+| 步骤 | 修法 |
+|---|---|
+| preupload | 校验 `OK==1` / `auth`，`endpoint`/`endpoints`/`cdn` 归一化（`//`、`/`、编码过的 `%2F%2F` 都转成 `https://`） |
+| init | `…?uploads&output=json`，**多条 CDN 线路逐个重试**，失败信息带具体 host 与 HTTP 码 |
+| 分片 PUT | `chunk` 改回 **0 起**（之前是 1 起）；保留 `put_query`，不再把 base 的 query 丢掉 |
+| finish | `output=json&name=…&profile=…&uploadId=…&biz_id=…`，校验 `OK==1` |
+| 提交 | 视频已传完但稿件被拒时，明确提示「视频已上传，但提交稿件失败(code)」 |
+
+顺手补了**转载来源**：截图里选的是「转载」，而 `add/v3` 的 `source`
+必填。现在选转载会出现「转载来源（必填，原视频链接）」输入框，
+没填不会发起上传。
+
+只改 `lib/http/creative_upload.dart` 与 `lib/pages/upload/view.dart`；
+底层 `lib/http/` 其余接口、二维码、登录、播放器、弹幕、快捷导航、
+Kazumi 同步全部未动。版本按新规则算小改：`0.2.1-beta → 0.2.2-beta`。
+
+---
 
 ## 0.2.1-beta：版本规则改三段 + 修显示脱节
 

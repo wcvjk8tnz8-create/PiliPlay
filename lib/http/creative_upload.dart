@@ -18,6 +18,12 @@ class UploadResult {
 /// **独立 Dio**：不复用 Request.dio（避免 B 站拦截器与 WBI 签名影响
 /// member.bilibili.com / upos CDN 的请求），只从当前账号取 Cookie 与 csrf。
 /// 不伪造任何身份、不绕过任何审核或权限。
+///
+/// 0.2.2-beta 修复：新版 preupload（probe_version 20221109）**不再返回
+/// `url` 字段**，改为 `endpoint` + `upos_uri` + `put_query` + `auth`。
+/// 旧实现只读 `pd['url']`，于是把整个响应 dump 出来报
+/// 「preupload 未返回地址」。现在两种响应都兼容，并按官方 UPOS 协议
+/// 用 `https:{endpoint}/{upos_uri去upos://}?{put_query}` 拼上传地址。
 abstract final class CreativeUpload {
   static const String _ua =
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
@@ -72,6 +78,62 @@ abstract final class CreativeUpload {
     return <String, dynamic>{};
   }
 
+  /// 把 preupload 响应解析成一串候选上传地址（多 CDN 线路）。
+  ///
+  /// 老版：直接给 `url`（完整地址）。
+  /// 新版：`endpoint` / `endpoints` / `cdn` + `upos_uri` + `put_query`。
+  /// endpoint 可能是 `//host`、`/host`、`https://host` 或 URL 编码过的
+  /// `%2F%2Fhost`，这里统一归一化成 `https://host`。
+  static List<String> _uploadBases(Map<String, dynamic> pd) {
+    final legacy = (pd['url'] ?? '').toString().trim();
+    if (legacy.isNotEmpty) return <String>[legacy];
+
+    var path = (pd['upos_uri'] ?? '').toString().trim();
+    if (path.startsWith('upos://')) {
+      path = path.substring('upos://'.length);
+    }
+    path = path.replaceFirst(RegExp(r'^/+'), '');
+    if (path.isEmpty) return const <String>[];
+
+    final putQuery = (pd['put_query'] ?? '').toString().trim();
+    final hosts = <String>[];
+
+    void addHost(String raw) {
+      var s = raw.trim();
+      if (s.isEmpty) return;
+      if (s.contains('%2F') || s.contains('%2f')) {
+        try {
+          s = Uri.decodeComponent(s);
+        } catch (_) {}
+      }
+      if (s.startsWith('//')) {
+        s = 'https:$s';
+      } else if (s.startsWith('/')) {
+        s = 'https:/$s';
+      } else if (!s.startsWith('http')) {
+        s = 'https://$s';
+      }
+      s = s.replaceAll(RegExp(r'/+$'), '');
+      if (!hosts.contains(s)) hosts.add(s);
+    }
+
+    addHost((pd['endpoint'] ?? '').toString());
+    final eps = pd['endpoints'];
+    if (eps is List) {
+      for (final e in eps) {
+        addHost(e.toString());
+      }
+    }
+    addHost((pd['cdn'] ?? '').toString());
+
+    return <String>[
+      for (final h in hosts)
+        '$h/$path${putQuery.isEmpty ? '' : '?$putQuery'}',
+    ];
+  }
+
+  static String _sep(String base) => base.contains('?') ? '&' : '?';
+
   static Future<UploadResult> upload({
     required String filePath,
     required String fileName,
@@ -80,6 +142,7 @@ abstract final class CreativeUpload {
     required String desc,
     required String tag,
     required int copyright,
+    String source = '',
     required void Function(double) onProgress,
   }) async {
     final cookie = _cookie();
@@ -126,40 +189,74 @@ abstract final class CreativeUpload {
         options: Options(headers: common, responseType: ResponseType.json),
       );
       final pd = _map(pre.data);
-      final url0 = (pd['url'] ?? '').toString();
-      if (url0.isEmpty) {
+      if ((pre.statusCode ?? 0) >= 400) {
         return UploadResult(
-            ok: false, message: 'preupload 未返回地址：${pd['message'] ?? pre.data}');
+            ok: false, message: 'preupload HTTP ${pre.statusCode}：${pd['message'] ?? ''}');
+      }
+      final ok = pd['OK'];
+      if (ok is num && ok.toInt() != 1) {
+        return UploadResult(
+            ok: false, message: 'preupload 失败：${pd['message'] ?? 'OK=$ok'}');
+      }
+
+      final auth = (pd['auth'] ?? '').toString();
+      if (auth.isEmpty) {
+        return const UploadResult(
+            ok: false, message: 'preupload 未返回 auth（上传凭证），请重新登录后再试');
+      }
+      final bases = _uploadBases(pd);
+      if (bases.isEmpty) {
+        return UploadResult(
+          ok: false,
+          message: 'preupload 没给上传线路：'
+              'endpoint=${pd['endpoint'] ?? '无'} / '
+              'upos_uri=${pd['upos_uri'] ?? '无'} / url=${pd['url'] ?? '无'}',
+        );
       }
       final chunkSize =
           (pd['chunk_size'] as num?)?.toInt() ?? defaultChunkSize;
-      final auth = (pd['auth'] ?? '').toString();
       final bizId = pd['biz_id'];
       final uposUri = (pd['upos_uri'] ?? '').toString();
-      final base = url0.split('?').first;
 
       onProgress(0.02);
 
-      // ② 初始化分片上传，拿 upload_id
-      final initUrl = url0.contains('uploads')
-          ? url0
-          : '$base?uploads&output=json';
-      final init = await dio.post<dynamic>(
-        initUrl,
-        options: Options(
-          headers: <String, dynamic>{...common, 'X-Upos-Auth': auth},
-          responseType: ResponseType.json,
-        ),
-      );
-      final idata = _map(init.data);
-      final uploadId =
-          (idata['upload_id'] ?? pd['upload_id'] ?? '').toString();
-      if (uploadId.isEmpty) {
-        return UploadResult(
-            ok: false, message: '未取得 upload_id：${idata['message'] ?? init.data}');
+      // ② 初始化分片上传，拿 upload_id；多 CDN 线路逐个重试。
+      String? uploadId;
+      String? base;
+      final initErrors = <String>[];
+      for (final candidate in bases) {
+        try {
+          final init = await dio.post<dynamic>(
+            '$candidate${_sep(candidate)}uploads&output=json',
+            options: Options(
+              headers: <String, dynamic>{...common, 'X-Upos-Auth': auth},
+              responseType: ResponseType.json,
+            ),
+          );
+          final idata = _map(init.data);
+          final id = (idata['upload_id'] ?? '').toString();
+          if ((init.statusCode ?? 0) < 400 && id.isNotEmpty) {
+            uploadId = id;
+            base = candidate;
+            break;
+          }
+          initErrors.add(
+              '${Uri.parse(candidate).host}: HTTP ${init.statusCode} '
+              '${idata['message'] ?? '无 upload_id'}');
+        } catch (e) {
+          initErrors.add('${Uri.parse(candidate).host}: $e');
+        }
       }
+      if (uploadId == null || base == null) {
+        return UploadResult(
+          ok: false,
+          message: '初始化分片上传失败（已试 ${bases.length} 条线路）：'
+              '${initErrors.take(2).join('；')}',
+        );
+      }
+      final sep = _sep(base);
 
-      // ③ 分片 PUT
+      // ③ 分片 PUT（chunk 从 0 开始，partNumber 从 1 开始）
       final chunks = (size / chunkSize).ceil();
       final parts = <Map<String, dynamic>>[];
       final raf = await file.open();
@@ -171,10 +268,10 @@ abstract final class CreativeUpload {
           final bytes = await raf.read(end - start);
           final q = 'partNumber=${i + 1}'
               '&uploadId=${Uri.encodeComponent(uploadId)}'
-              '&chunk=${i + 1}&chunks=$chunks&size=${end - start}'
+              '&chunk=$i&chunks=$chunks&size=${end - start}'
               '&start=$start&end=$end&total=$size';
           final resp = await dio.put<dynamic>(
-            '$base?$q',
+            '$base$sep$q',
             data: bytes,
             options: Options(
               headers: <String, dynamic>{
@@ -185,6 +282,11 @@ abstract final class CreativeUpload {
               responseType: ResponseType.plain,
             ),
           );
+          if ((resp.statusCode ?? 0) >= 400) {
+            return UploadResult(
+                ok: false,
+                message: '第 ${i + 1}/$chunks 分片上传失败：HTTP ${resp.statusCode}');
+          }
           String etag = 'etag';
           try {
             final hv = resp.headers.value('etag');
@@ -201,12 +303,12 @@ abstract final class CreativeUpload {
       }
 
       // ④ 合并分片
-      final finishUrl = '$base?output=json'
-          '&name=${Uri.encodeComponent(fileName)}'
-          '&profile=ugcupos/bup'
+      final finishUrl = '$base$sep'
+          'output=json&name=${Uri.encodeComponent(fileName)}'
+          '&profile=${Uri.encodeComponent('ugcupos/bup')}'
           '&uploadId=${Uri.encodeComponent(uploadId)}'
           '&biz_id=${Uri.encodeComponent('$bizId')}';
-      await dio.post<dynamic>(
+      final finish = await dio.post<dynamic>(
         finishUrl,
         data: jsonEncode(<String, dynamic>{'parts': parts}),
         options: Options(
@@ -218,6 +320,14 @@ abstract final class CreativeUpload {
           responseType: ResponseType.json,
         ),
       );
+      final fd = _map(finish.data);
+      if ((finish.statusCode ?? 0) >= 400 ||
+          (fd['OK'] is num && (fd['OK'] as num).toInt() != 1)) {
+        return UploadResult(
+            ok: false,
+            message: '合并分片失败：HTTP ${finish.statusCode} '
+                '${fd['message'] ?? fd['OK'] ?? ''}');
+      }
 
       onProgress(0.94);
 
@@ -238,7 +348,7 @@ abstract final class CreativeUpload {
         queryParameters: <String, dynamic>{'csrf': csrf},
         data: <String, dynamic>{
           'copyright': copyright,
-          'source': '',
+          'source': source,
           'title': title,
           'tid': tid,
           'tag': tag,
@@ -257,7 +367,7 @@ abstract final class CreativeUpload {
       final code = (sd['code'] as num?)?.toInt() ?? -1;
       if (code != 0) {
         return UploadResult(
-            ok: false, message: '提交失败($code)：${sd['message'] ?? submit.data}');
+            ok: false, message: '视频已上传，但提交稿件失败($code)：${sd['message'] ?? submit.data}');
       }
       final data = _map(sd['data']);
       onProgress(1.0);

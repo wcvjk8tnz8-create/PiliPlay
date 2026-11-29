@@ -284,3 +284,18 @@ huge 1.0.0），取消第四段；`VERSIONING.md` 同步。
 `BuildConfig.versionName` 追加 commit hash，但该值已不用于显示）。
 底层 `lib/http/`、二维码、登录、播放器、弹幕、快捷导航、
 Kazumi 同步均未改动。版本 0.2.0-beta → 0.2.1-beta（小改）。
+
+
+## 投稿上传修复（0.2.2-beta）
+
+`lib/http/creative_upload.dart`：新增 `_uploadBases()`，兼容新版
+preupload 的 `endpoint` / `endpoints` / `cdn` + `upos_uri` +
+`put_query` 与老版 `url`，按官方 UPOS 协议拼
+`https:{endpoint}/{path}?{put_query}`；init 支持多 CDN 线路重试；
+分片 `chunk` 由 1 起改为 0 起；保留 put_query 不再丢 query；
+各步校验 HTTP 状态与 `OK==1`，错误信息不再 dump 整个响应。
+`lib/pages/upload/view.dart`：新增 `_source` 输入框（转载时显示并必填），
+提交时把 `source` 传给 `add/v3`。
+底层 `lib/http/` 其余接口、二维码、登录、播放器、弹幕、
+快捷导航、Kazumi 同步均未改动。
+版本 0.2.1-beta → 0.2.2-beta（按三段规则算小改）。
