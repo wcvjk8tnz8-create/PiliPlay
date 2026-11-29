@@ -19,7 +19,6 @@ import 'package:material_ui/material_ui.dart';
 ///                    → [LiquidGlassSurfacePainter]：径向高光 + 1px 内圈描边
 ///
 /// **纯视图层**。不引用任何 http / 登录 / 二维码 / 播放器 / Hive 代码。
-library;
 
 abstract final class LiquidGlassColors {
   /// 与 CSS 一一对应
