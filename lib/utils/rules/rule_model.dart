@@ -12,7 +12,10 @@ import 'dart:convert';
 ///
 /// `muliSources` 沿用上游的拼写（不是 multiSources），保持导入兼容。
 class AnimeRule {
-  static const int apiLevel = 1;
+  // 0.2.0-beta：对齐 KazumiRules 官方仓库的 API Level 5
+  // （POST / Referer / Legacy Parser / HLS 广告过滤字段都能存下来）。
+  // 执行引擎按字段渐进支持，不再把 api 2~5 的规则全判成「需要更新客户端」。
+  static const int apiLevel = 5;
 
   final String api;
   final String type;

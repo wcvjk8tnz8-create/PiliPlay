@@ -212,6 +212,25 @@
   `MainLayout` 与底栏避让逻辑未改，底层 `lib/http/` 及所有核心模块未动。
   版本 0.1.2.6-beta → 0.1.2.7-beta。
 
+0.2.0-beta：顶栏快捷导航 + 内置 Kazumi + 搜索修卡。
+  新增 `lib/pages/quick_nav/view.dart`：把关于页的 7 个高频入口
+  （赞助 / 搜寻记录 / Shorts / 投稿 / 规则源 / 字体 / 恢复预设）
+  搬进顶栏快捷导航 bottom sheet，行为不变；
+  `lib/pages/about/view.dart` 删除这 7 项，只留一个跳转。
+  `lib/pages/home/view.dart`：所有搜索入口统一为裸
+  `Get.toNamed('/search')`（去掉 parameters 以修卡顿）；
+  标签栏右侧扩展为搜索 / 通知 / 头像 / 快捷导航；
+  `userAvatar` 默认点击改 `openMemberProfile()` 直接跳个人档案。
+  新增 `lib/utils/rules/kazumi_builtin.dart`，同步
+  `Predidit/KazumiRules`（MIT，Kazumi 官方规则托管仓库）：
+  主地址 + gh 镜像 + 备用索引，兼容三种索引结构，按 name 去重
+  合并进 `RuleRepo`，首次打开规则页本地为空时自动同步一次。
+  `lib/pages/custom_rules/view.dart` 增加自动 / 手动同步与
+  API 型规则校验放宽；`rule_model.dart` 的 `apiLevel` 由 1 提到 5。
+  安装包不写死任何站点规则，清单由官方仓库动态返回；
+  底层 `lib/http/`、二维码、登录、播放器、弹幕、Shorts 评论均未改动。
+  版本 0.1.2.7-beta → 0.2.0-beta（超大改动）。
+
 ## 许可义务
 
 - 本仓库整体以 **GPL-3.0** 发布，原 [`LICENSE`](LICENSE) 完整保留。

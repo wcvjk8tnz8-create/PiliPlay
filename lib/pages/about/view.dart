@@ -25,6 +25,7 @@ import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:PiliPlus/utils/recommend_filter.dart';
 import 'package:PiliPlus/utils/search_history_archive.dart';
 import 'package:PiliPlus/pages/custom_rules/view.dart';
+import 'package:PiliPlus/pages/quick_nav/view.dart';
 import 'package:PiliPlus/pages/setting/pages/dual_font_page.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
@@ -190,35 +191,11 @@ Commit Hash: ${BuildConfig.commitHash}''',
             subtitle: Text(Constants.upstreamCodeUrl, style: subTitleStyle),
           ),
           ListTile(
-            onTap: () => showDialog(
-              context: context,
-              builder: (context) => AlertDialog(
-                title: const Text('赞助开发者'),
-                content: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Image.asset('assets/images/alipayhk.png'),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'PiliPlay 永久免费、无广告、非盈利。\n'
-                        '赞助不解锁任何特权，仅用于覆盖开发成本。',
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Get.back(),
-                    child: const Text('关闭'),
-                  ),
-                ],
-              ),
-            ),
-            leading: const Icon(Icons.favorite_outline),
-            title: const Text('赞助开发者'),
-            subtitle: Text('AlipayHK · 不解锁任何特权', style: subTitleStyle),
+            onTap: showQuickNav,
+            leading: const Icon(Icons.apps_outlined),
+            title: const Text('快捷导航'),
+            subtitle: const Text('赞助 / 搜寻记录 / Shorts / 投稿 / 规则源 / 字体 / 恢复预设',
+                style: TextStyle(fontSize: 12)),
             trailing: Icon(Icons.arrow_forward, size: 16, color: outline),
           ),
           if (Platform.isAndroid)
@@ -228,66 +205,6 @@ Commit Hash: ${BuildConfig.commitHash}''',
               title: const Text('打开受支持的链接'),
               trailing: Icon(Icons.arrow_forward, size: 16, color: outline),
             ),
-          ListTile(
-            title: const Text('导入/导出搜寻记录'),
-            leading: const Icon(Icons.history_outlined),
-            subtitle: const Text('historyWord 单独导出，设置导出不含它',
-                style: TextStyle(fontSize: 12)),
-            onTap: () => showImportExportDialog<Map<String, dynamic>>(
-              context,
-              title: '搜寻记录',
-              localFileName: () => 'search_history',
-              onExport: SearchHistoryArchive.export,
-              onImport: SearchHistoryArchive.import,
-            ),
-          ),
-          ListTile(
-            title: const Text('Shorts 模式'),
-            leading: const Icon(Icons.smart_display_outlined),
-            subtitle: const Text('只刷竖屏 · 上下滑 · 横屏会被自动拦下',
-                style: TextStyle(fontSize: 12)),
-            onTap: () => Get.toNamed('/shorts'),
-          ),
-          ListTile(
-            title: const Text('投稿到 B 站'),
-            leading: const Icon(Icons.cloud_upload_outlined),
-            subtitle: const Text('上传本机影片到创作中心，分片上传带进度',
-                style: TextStyle(fontSize: 12)),
-            onTap: () => Get.toNamed('/upload'),
-          ),
-          ListTile(
-            title: const Text('自定义规则源'),
-            leading: const Icon(Icons.extension_outlined),
-            subtitle: const Text('Kazumi 规则 JSON 兼容 · 自己导入，不预置站点',
-                style: TextStyle(fontSize: 12)),
-            onTap: () => Get.to(() => const CustomRulesPage()),
-          ),
-          ListTile(
-            onTap: () => Get.to(() => const DualFontPage()),
-            leading: const Icon(Icons.translate_outlined),
-            title: const Text('中英文字体'),
-            subtitle: Text('中文一套、英文/数字一套，分别全局指定', style: subTitleStyle),
-            trailing: Icon(Icons.arrow_forward, size: 16, color: outline),
-          ),
-          ListTile(
-            onTap: () => showConfirmDialog(
-              context: context,
-              title: const Text('恢复推荐设置'),
-              content: Text(
-                '将 ${DefaultSettings.count} 项设置恢复为出厂推荐值。'
-                '你自定义的配置会被覆盖，登录信息不受影响。',
-              ),
-              onConfirm: () {
-                DefaultSettings.reset();
-                RecommendFilter.reload();
-                ThemeUtils.applyNow();
-                SmartDialog.showToast('已恢复并即时生效，无需重启');
-              },
-            ),
-            leading: const Icon(Icons.settings_backup_restore_outlined),
-            title: const Text('恢复 PiliPlay 推荐设置'),
-            subtitle: Text('一键回到维护者预设', style: subTitleStyle),
-          ),
           ListTile(
             onTap: () =>
                 PageUtils.launchURL('${Constants.sourceCodeUrl}/issues'),
