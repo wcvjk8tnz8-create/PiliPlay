@@ -29,8 +29,13 @@ android {
 
     defaultConfig {
         applicationId = "com.example.pilinara"
+        // minSdk 保持 Flutter 默认（21~24），远低于 S20 FE 的 API 29+，
+        // 不动以免触发依赖库的 manifest merger 冲突。
         minSdk = flutter.minSdkVersion
-        targetSdk = 37
+        // 0.2.3-beta：37 是未来 API 预览，部分老设备 / Play Protect 会对
+        // targetSdk 远高于系统版本的包给出「不兼容 / 专为新版设计」提示。
+        // 35 是当前广泛支持的稳定值；compileSdk 37 保持不变。
+        targetSdk = 35
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }

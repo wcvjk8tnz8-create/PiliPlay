@@ -44,4 +44,4 @@ VERSION 脱节**，不是第四段被吃掉。
 `VERSION / version.json / lib/version_info.dart / pubspec.yaml / 关于页`
 五处一致，不一致直接 CI 失败，不再靠人肉同步。
 
-当前：**0.2.2-beta**（修投稿 preupload 新字段 + 转载来源；0.2.1-beta 为版本规则改为三段 + 修显示脱节；0.2.0-beta 为顶栏快捷导航 + 内置 Kazumi + 搜索修卡；0.1.2.7-beta 为底栏模式补回常驻搜索键；0.1.2.6-beta 为悬浮 / 满宽底栏都给内容腾空间；0.1.2.5-beta 为 Shorts 评论全量分页 + 楼中楼；0.1.2.4-beta 为横屏也用胶囊底栏；0.1.2.3-beta 为恢复二级页面侧滑返回；0.1.2.2-beta 为自动进入 Shorts 预设关闭；0.1.2.1-beta 为抖音互动，0.1.2-beta 为 Shorts 模式，0.1.1-beta 为投稿与规则引擎）。
+当前：**0.2.3-beta**（Android universal 包 + targetSdk 35 修 S20 FE 不兼容；0.2.2-beta 为修投稿 preupload 新字段 + 转载来源；0.2.1-beta 为版本规则改为三段 + 修显示脱节；0.2.0-beta 为顶栏快捷导航 + 内置 Kazumi + 搜索修卡；0.1.2.7-beta 为底栏模式补回常驻搜索键；0.1.2.6-beta 为悬浮 / 满宽底栏都给内容腾空间；0.1.2.5-beta 为 Shorts 评论全量分页 + 楼中楼；0.1.2.4-beta 为横屏也用胶囊底栏；0.1.2.3-beta 为恢复二级页面侧滑返回；0.1.2.2-beta 为自动进入 Shorts 预设关闭；0.1.2.1-beta 为抖音互动，0.1.2-beta 为 Shorts 模式，0.1.1-beta 为投稿与规则引擎）。

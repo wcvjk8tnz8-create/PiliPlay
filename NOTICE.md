@@ -299,3 +299,16 @@ preupload 的 `endpoint` / `endpoints` / `cdn` + `upos_uri` +
 底层 `lib/http/` 其余接口、二维码、登录、播放器、弹幕、
 快捷导航、Kazumi 同步均未改动。
 版本 0.2.1-beta → 0.2.2-beta（按三段规则算小改）。
+
+
+## Android 兼容性修复（0.2.3-beta）
+
+`android/app/build.gradle.kts`：`targetSdk` 由 37（未来 API 预览）
+降为 35，`compileSdk` 保持 37，`minSdk` 仍为 Flutter 默认值。
+`.github/workflows/android.yml`：构建步骤改为先
+`flutter build apk --release` 产出 universal 全 ABI 包并改名移走，
+再 `--split-per-abi` 产出三个分包；Release / artifact 均把
+universal 排第一位，notes 附设备对照表（S20 FE → universal 或
+arm64-v8a；x86_64 仅模拟器）。
+Dart 代码、底层接口、二维码、登录、播放器、弹幕、投稿上传均未改动。
+版本 0.2.2-beta → 0.2.3-beta（三段规则的小改）。

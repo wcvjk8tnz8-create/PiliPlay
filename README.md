@@ -1,8 +1,40 @@
-# PiliPlay · 0.2.2-beta
+# PiliPlay · 0.2.3-beta
 
 > **Beta 渠道**：所有版本、tag、IPA / APK 文件名都带 `-beta`。
-> 小改 `0.2.3-beta` / 大改 `0.3.0-beta` / 超大改 `1.0.0-beta`。
+> 小改 `0.2.4-beta` / 大改 `0.3.0-beta` / 超大改 `1.0.0-beta`。
 > 版本只有三段（第四段已取消），关于页显示与 `VERSION` 同源，由 `scripts/check_version.py` 在 CI 强制校验。
+
+## 0.2.3-beta：修 Galaxy S20 FE「应用不兼容」
+
+S20 FE 是 **arm64-v8a**（Snapdragon 865 / Exynos 990），系统 Android
+10~13。Release 里三个 split APK 并列，一旦点到 `x86_64`（模拟器专用）
+或 `armeabi-v7a`，包管理器就会报
+`INSTALL_FAILED_NO_MATCHING_ABIS` → 界面显示「应用与设备不兼容」。
+
+不靠你判断 CPU 了：
+
+| 包 | 适用 |
+|---|---|
+| **`_universal.apk` · 推荐** | **全部设备，一个包通吃**，Release 里排第一位 |
+| `arm64-v8a` | S20 FE / 2019 后绝大多数手机（体积更小） |
+| `armeabi-v7a` | 很老的 32 位手机 |
+| `x86_64` | 仅 Android 模拟器 / x86 平板，真机会报不兼容 |
+
+CI 现在 `flutter build apk --release` 与 `--split-per-abi` 各跑一次
+（第二次 Gradle 增量构建很快），同时产出 universal 与三个分包；
+Release notes 与 artifact 都把 universal 排第一。
+
+顺带把 `android/app/build.gradle.kts` 的 `targetSdk` 由 **37**（未来 API
+预览）降到 **35** —— 部分老设备 / Play Protect 会对 targetSdk 远高于
+系统版本的包给出「不兼容 / 专为新版 Android 设计」提示。
+`compileSdk` 保持 37 不变；`minSdk` 仍用 Flutter 默认（21~24，远低于
+S20 FE 的 API 29+），不动以免触发依赖的 manifest merger 冲突。
+
+只改 `android/app/build.gradle.kts` 与 `.github/workflows/android.yml`；
+Dart 代码、底层接口、二维码、登录、播放器、弹幕、投稿修复全部未动。
+版本按三段规则算小改：`0.2.2-beta → 0.2.3-beta`。
+
+---
 
 ## 0.2.2-beta：修「投稿不了视频」
 
