@@ -1,8 +1,50 @@
-# PiliPlay · 0.2.3-beta
+# PiliPlay · 0.2.4-beta
 
 > **Beta 渠道**：所有版本、tag、IPA / APK 文件名都带 `-beta`。
-> 小改 `0.2.4-beta` / 大改 `0.3.0-beta` / 超大改 `1.0.0-beta`。
+> 小改 `0.2.5-beta` / 大改 `0.3.0-beta` / 超大改 `1.0.0-beta`。
 > 版本只有三段（第四段已取消），关于页显示与 `VERSION` 同源，由 `scripts/check_version.py` 在 CI 强制校验。
+
+## 0.2.4-beta：更新源改 PiliPlay + LiveContainer 快捷安装
+
+截图里的「发现新版本 `2.2.1 -[Tsaritsa] - 2026-12-09`」是
+**PiliNara 上游**的 Release —— `Api.latestApp` 一直硬编码
+`Starfallan/PiliNara/releases`。现在改成读 **PiliPlay 本仓库**。
+
+| 改动 | 说明 |
+|---|---|
+| 数据源 | `api.github.com/repos/wcvjk8tnz8-create/PiliPlay/releases` |
+| 按平台筛 tag | 本仓库两端分开打 tag：iOS 只取 `ios-v*`，Android 只取 `android-v*`，不会拿安卓包弹给 iOS |
+| 版本判定 | 用 tag 里的三段版本号与 `VersionInfo.version` 比较；不再拿 Release 的 `created_at` 跟编译时间比（后者会因「先编译、后发 Release」把刚装的版本误报成有新版本） |
+| 弹窗标题 | `🎉 发现新版本 · PiliPlay`，并标明来源与查看本版 Release 的入口 |
+
+### LiveContainer 快捷安装
+
+LiveContainer 3.3.0+ 官方深链：
+
+```
+livecontainer://install?url=<IPA 直链>        ← 一键安装
+livecontainer://source?url=<piliplay-source.json>  ← 加入订阅源
+```
+
+「发现新版本」弹窗（iOS）新增三个按钮：**LiveContainer 安装** /
+**加入 LC 源** / **复制 IPA 直链**；关于页也加了常驻入口
+「LiveContainer 快捷安装」，不用等更新弹窗也能导入。
+
+因为 PiliPlay 本身常跑在 LiveContainer 的 guest 进程里，宿主可能
+hook 掉 `openURL`，所以**每个按钮都先把对应深链复制到剪贴板再尝试
+打开**：容器没弹出时，直接粘到 Safari，或在 LiveContainer
+「My Apps → + → 从 URL 安装」粘贴 IPA 直链即可。
+
+`ios.yml` 的 Release notes 也改成动态带版本号，并每次 CI 刷新，
+不再固定显示 0.1.0.1-beta 的旧文案。
+
+只改 `lib/http/api.dart`（一行）、`lib/common/constants.dart`、
+`lib/utils/update.dart`、`lib/pages/about/view.dart`、
+`.github/workflows/ios.yml`；B 站接口、二维码、登录、播放器、
+弹幕、投稿、Shorts 全部未动。版本按三段规则算小改：
+`0.2.3-beta → 0.2.4-beta`。
+
+---
 
 ## 0.2.3-beta：修 Galaxy S20 FE「应用不兼容」
 

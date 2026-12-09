@@ -3,6 +3,18 @@ abstract final class Constants {
   static const sourceCodeUrl = 'https://github.com/wcvjk8tnz8-create/PiliPlay';
   static const upstreamCodeUrl = 'https://github.com/Starfallan/PiliNara';
   static const rootUpstreamCodeUrl = 'https://github.com/bggRGjQaUbCoE/PiliPlus';
+
+  // ── 更新检查 / LiveContainer 快捷安装（0.2.4-beta）──
+  static const repoOwner = 'wcvjk8tnz8-create';
+  static const repoName = 'PiliPlay';
+  static const releasesApi =
+      'https://api.github.com/repos/$repoOwner/$repoName/releases';
+  static const iosReleasePrefix = 'ios-v';
+  static const androidReleasePrefix = 'android-v';
+  static const sourceFileName = 'piliplay-source.json';
+  // LiveContainer 3.3.0+ 官方深链（install 从 URL 装 IPA，source 加订阅源）
+  static const liveContainerInstall = 'livecontainer://install?url=';
+  static const liveContainerSource = 'livecontainer://source?url=';
     
 
   // 27eb53fc9058f8c3  移动端 Android

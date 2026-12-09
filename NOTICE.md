@@ -49,7 +49,7 @@
 | `linux/CMakeLists.txt` / `windows/CMakeLists.txt` 的 `BINARY_NAME` | 与打包脚本、桌面文件路径耦合 |
 | `macos/Runner.xcodeproj` 的 `pilinara.app` | Xcode 产物路径 |
 | `lib/pages/webview/view.dart` 的 linux context menu id | 与原生插件注册名一致 |
-| `lib/http/api.dart` 的上游 releases URL | 用于检查 PiliNara 上游更新 |
+| `lib/http/api.dart` 的 releases URL | 0.2.4-beta 起改为 PiliPlay 本仓库 |
 | `CHANGELOG.md` 的历史条目 | 上游变更记录，不应改写 |
 
 9. 新增 `lib/utils/compat/settings_compat.dart`，并修改
@@ -312,3 +312,27 @@ universal 排第一位，notes 附设备对照表（S20 FE → universal 或
 arm64-v8a；x86_64 仅模拟器）。
 Dart 代码、底层接口、二维码、登录、播放器、弹幕、投稿上传均未改动。
 版本 0.2.2-beta → 0.2.3-beta（三段规则的小改）。
+
+
+## 更新源与 LiveContainer 安装（0.2.4-beta）
+
+`lib/http/api.dart`：`Api.latestApp` 由
+`api.github.com/repos/Starfallan/PiliNara/releases` 改为
+`api.github.com/repos/wcvjk8tnz8-create/PiliPlay/releases`。
+`lib/common/constants.dart`：新增 repoOwner / repoName / releasesApi /
+iosReleasePrefix / androidReleasePrefix / sourceFileName /
+liveContainerInstall / liveContainerSource 常量。
+`lib/utils/update.dart`：按平台筛 `ios-v*` / `android-v*` Release；
+版本判定改用 tag 三段号与 `VersionInfo.version` 比较；新增
+`_installViaLiveContainer` / `_addLiveContainerSource` / `_copyIpaLink` /
+`liveContainerInstallFromRepo`，使用 LiveContainer 3.3.0+ 官方深链
+`livecontainer://install?url=` 与 `livecontainer://source?url=`，
+深链先复制剪贴板再尝试打开以兼容 guest 宿主 hook。
+`lib/pages/about/view.dart`：iOS 新增「LiveContainer 快捷安装」入口。
+`.github/workflows/ios.yml`：Release notes 动态带版本号、说明一键安装，
+且每次 CI 用 `gh release edit` 刷新 notes。
+B 站接口、二维码、登录、播放器、弹幕、投稿、Shorts 均未改动。
+版本 0.2.3-beta → 0.2.4-beta（三段规则的小改）。
+
+LiveContainer 官方深链文档：
+https://livecontainer.github.io/zh-CN/docs/guides/sources

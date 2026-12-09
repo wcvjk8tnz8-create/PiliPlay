@@ -421,9 +421,11 @@ abstract final class Api {
   // 黑名单
   static const String blackList = '/x/relation/blacks';
 
-  // github 获取最新版
+  // 获取 PiliPlay 本仓库最新版（0.2.4-beta 起不再读 PiliNara 上游）。
+  // 本仓库 iOS / Android 分开打 tag：ios-v* / android-v*，筛选在
+  // lib/utils/update.dart 的 _fetchLatest() 里按平台完成。
   static const String latestApp =
-      'https://api.github.com/repos/Starfallan/PiliNara/releases';
+      'https://api.github.com/repos/wcvjk8tnz8-create/PiliPlay/releases';
 
   // 多少人在看
   // https://api.bilibili.com/x/player/online/total?aid=913663681&cid=1203559746&bvid=BV1MM4y1s7NZ&ts=56427838

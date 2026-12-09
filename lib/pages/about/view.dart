@@ -161,6 +161,17 @@ class _AboutPageState extends State<AboutPage> {
               style: subTitleStyle,
             ),
           ),
+          if (Platform.isIOS)
+            ListTile(
+              onTap: () => Update.liveContainerInstallFromRepo(),
+              onLongPress: () => Utils.copyText(
+                '${Constants.sourceCodeUrl}/releases',
+                toastText: 'PiliPlay Releases 链接已复制',
+              ),
+              title: const Text('LiveContainer 快捷安装'),
+              subtitle: const Text('把最新 IPA 导入 LiveContainer，或加入订阅源'),
+              leading: const Icon(Icons.download_outlined),
+            ),
           ListTile(
             title: Text(
               '''

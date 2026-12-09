@@ -145,30 +145,39 @@ jobs:
             TAG="ios-v$(tr -d '[:space:]' < VERSION)"
           fi
           IPA="$IPA"
+          BETA="$(tr -d '[:space:]' < VERSION)"
           NOTES=$(cat <<EOF
-          ## PiliPlay iOS · Beta 渠道
+          ## PiliPlay iOS · ${BETA}
 
-          **0.1.0.1-beta**：完全回退到 0.1.0 基线，移除 SwiftUI 观感与
-          外链兼容模式；主题粉 #FB7299、低栏、Cupertino 观感但禁二级页侧滑、
-          预设改为可编辑 JSON 且全部设置即时生效；新增搜寻记录导入导出、
-          Kazumi 兼容自定义规则源、推荐流质量层。
+          本版：更新检查改读 **PiliPlay 本仓库** Release（不再弹出 PiliNara
+          上游版本号）；「发现新版本」与关于页新增 **LiveContainer 快捷安装**。
+
+          ### LiveContainer 一键安装
+
+          在「发现新版本」弹窗点「LiveContainer 安装」，会打开
+          \`livecontainer://install?url=<IPA直链>\`（LiveContainer 3.3.0+）。
+          深链会同时复制到剪贴板；若容器未弹出，可粘贴到 Safari，
+          或在 LiveContainer「My Apps → + → 从 URL 安装」粘贴 IPA 直链。
+          「加入 LC 源」用 \`livecontainer://source?url=\` 订阅
+          \`piliplay-source.json\`，以后新版本直接出现在「源」选项卡。
+
+          ### 常规安装（无需付费开发者账号）
+
+          1. 下载 \`PiliPlay_ios_*.ipa\`
+          2. AltStore / SideStore / Sideloadly + 自己的 Apple ID 签名
+          3. iOS 16+ 开启「开发者模式」，在「VPN 与设备管理」信任证书
+          4. 免费签名 7 天有效
 
           基于 PiliNara（PiliPlus 增强分支）定制，**无广告 · 不追踪 · 非盈利**。
-
-          ### 安装（无需付费开发者账号）
-          1. 下载 \`PiliPlay_ios_*.ipa\`
-          2. 用 AltStore / SideStore / Sideloadly 配合自己的 Apple ID 签名安装
-          3. iOS 16+ 开启「开发者模式」，在「VPN 与设备管理」信任证书
-          4. 免费签名 7 天有效；也可添加 \`piliplay-source.json\` 作为 AltStore 源订阅更新
-
-          ### 许可
-          GPL-3.0。基于 Starfallan/PiliNara 与 bggRGjQaUbCoE/PiliPlus，
-          详见仓库 \`NOTICE.md\`。与哔哩哔哩官方无任何关联。
+          GPL-3.0；与哔哩哔哩官方无任何关联，详见 \`NOTICE.md\`。
           EOF
           )
-          gh release view "$TAG" >/dev/null 2>&1 \
-            && gh release upload "$TAG" "$IPA" --clobber \
-            || gh release create "$TAG" "$IPA" --title "PiliPlay iOS $TAG" --notes "$NOTES"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$IPA" --clobber
+            gh release edit "$TAG" --notes "$NOTES" || true
+          else
+            gh release create "$TAG" "$IPA" --title "PiliPlay iOS $TAG" --notes "$NOTES"
+          fi
           echo "TAG=$TAG" >> "$GITHUB_ENV"
           echo "IPA_NAME=$(basename "$IPA")" >> "$GITHUB_ENV"
 
